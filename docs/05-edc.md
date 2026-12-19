@@ -2,6 +2,8 @@
 
 EDC 10.5.x includes managed catalog infrastructure. Do not deploy generic Hadoop/Solr/MongoDB/Nomad packages or substitute their versions. The exact topology, preflight commands, component ports, SSH/sudo policy and OS/cgroup settings must be taken from the 10.5.6 EDC media/guide and EDC PAM. This runbook uses a separate EDC domain. The assigned single EDC host is conditional on supported single-node topology and capacity; if the release requires more nodes, obtain additional machines.
 
+> Confirm [media verification](upgrade-media.md) and the relevant licensed components of the archive before installation; additional EDC packages may be required.
+
 ## 1. Prepare and stage
 
 As root on the EDC host, after OS prereqs and checked mount points:
@@ -14,7 +16,7 @@ Collect the official EDC 10.5.6 installer, licenses and bundled cluster packages
 As informatica:
 ```bash
 mkdir -p /software/informatica/10.5.6/edc
-tar -xf /software/informatica/10.5.6/EDC_MEDIA.tar -C /software/informatica/10.5.6/edc
+tar -xf /software/informatica/10.5.6/informatica_1056_server_linux-x64.tar -C /software/informatica/10.5.6/edc
 cd /software/informatica/10.5.6/edc
 find . -name install.sh -type f
 export IATEMPDIR=/data/informatica/edc/temp

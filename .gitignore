@@ -27,3 +27,6 @@ config/deployment.local.md
 *.sqlnet.local
 *.ora.local
 *.private.*
+
+# Sensitive upgrade evidence (never commit)
+upgrade-discovery*

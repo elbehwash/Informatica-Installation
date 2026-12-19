@@ -8,3 +8,7 @@ These are diagnostic and backup templates, not a one-click licensed installer.
 Review all paths and settings first; use controlled non-production testing.
 
 - `bash scripts/check-tls.sh FQDN PORT /secure/trust/ca-chain.pem` — check TLS 1.2+ and hostname/CA trust; for Oracle also run a real SQL session.
+
+## Upgrade discovery
+
+`collect-upgrade-info.sh` is the single local/fleet read-only collector. See [usage, optional Oracle/domain modes and manual checks](../docs/upgrade-discovery.md).

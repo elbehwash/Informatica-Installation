@@ -1,5 +1,7 @@
 # 04 — PowerCenter 10.5.6
 
+> Confirm [media verification](upgrade-media.md) and the relevant licensed components of the archive before installation; additional EDC packages may be required.
+
 ## 1. Preconditions
 
 Pass planning/OS/DB gates. Ensure the Oracle repository accounts are empty and accessible, licensed media is full installer (not a hotfix), correct OS and driver, and required ports are reserved. Keep application services non-root.
@@ -11,8 +13,8 @@ As informatica on PC:
 umask 027
 mkdir -p /software/informatica/10.5.6/pc
 # Extract actual full release archive using its documented format.
-tar -tf /software/informatica/10.5.6/PC_MEDIA.tar | head
-tar -xf /software/informatica/10.5.6/PC_MEDIA.tar -C /software/informatica/10.5.6/pc
+tar -tf /software/informatica/10.5.6/informatica_1056_server_linux-x64.tar | head
+tar -xf /software/informatica/10.5.6/informatica_1056_server_linux-x64.tar -C /software/informatica/10.5.6/pc
 cd /software/informatica/10.5.6/pc
 find . -name install.sh -type f
 export IATEMPDIR=/data/informatica/temp

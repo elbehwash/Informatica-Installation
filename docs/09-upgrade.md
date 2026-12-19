@@ -2,6 +2,8 @@
 
 PowerCenter and EDC 10.5.x direct hotfix path to 10.5.11 is documented; B2B release interoperability/plug-ins must be validated separately. Use the approved 10.5.11 hotfix instructions for exact release-specific actions and prerequisites rather than a fresh reinstall. Avoid simultaneous OS and Oracle upgrades unless required. Do not assume all product components use 10.5.11 numbering.
 
+See [exact media](upgrade-media.md) and [discovery](upgrade-discovery.md). Baseline and target must both retain TLS (no plaintext fallback); run the collector before and after the rehearsal.
+
 ## 1. Planning and readiness
 
 1. Compare source and target PAMs for actual OS/kernel, DB RU/PDB/clients, Windows, scanners, DT, B2B, Axon/EDC interoperability and optional connectors. Confirm support.
@@ -24,7 +26,7 @@ PowerCenter and EDC 10.5.x direct hotfix path to 10.5.11 is documented; B2B rele
 As informatica, stage approved media separately:
 ```bash
 mkdir -p /software/informatica/10.5.11/pc
-tar -xf /software/informatica/10.5.11/PC_HOTFIX_MEDIA.tar -C /software/informatica/10.5.11/pc
+tar -xf /software/informatica/10.5.11/informatica_10511_server_linux-x64.tar -C /software/informatica/10.5.11/pc
 cd /software/informatica/10.5.11/pc
 find . -name install.sh -type f
 # From actual hotfix installer directory:

@@ -2,7 +2,7 @@
 
 End-to-end deployment and upgrade runbooks for Informatica PowerCenter, Enterprise Data Catalog (EDC), B2B Data Exchange and Axon Data Governance with Oracle Database 19c for the supported platform repositories on Oracle Linux 9.9.
 
-**Baseline:** Informatica 10.5.6. **Target:** 10.5.11. B2B Data Exchange and Data Transformation must use the separately certified release/plug-in combinations for each stage.
+**Baseline:** Informatica 10.5.6 (`informatica_1056_server_linux-x64.tar`). **Target:** 10.5.11 (`informatica_10511_server_linux-x64.tar`). See [media and staging](docs/upgrade-media.md). B2B Data Exchange and Data Transformation must use the separately certified release/plug-in combinations for each stage.
 
 > Production hold: Oracle Database's Linux support is not Informatica application certification. Obtain the exact version-specific PAMs and confirm Oracle Linux 9.9, kernel, Oracle 19c RU, PDB/service-name support, B2B interoperability and support entitlement before production deployment. The scripts are preparation/validation helpers, not unattended commercial installers. No proprietary media or credentials are included.
 
@@ -21,6 +21,10 @@ PUE test — pue.local. Three assigned servers; no customer infrastructure detai
 | B2B | cdp-tr-12.pue.local (proposed co-location; pending confirmation and PAM/capacity) |
 
 See [inventory](config/hosts.csv) and [TLS endpoint register](config/tls-endpoints.csv) for all nodes and [TLS implementation](docs/11-tls.md) **before** application installation.
+
+## Upgrade rehearsal branch
+
+Install 10.5.6 first with mandatory TLS, validate and capture discovery baseline, then rehearse the hotfix to 10.5.11. The customer environment is separately documented; this three-host lab cannot prove customer HA/cluster scale on its own. Use the [same read-only collector](docs/upgrade-discovery.md) before and after the hotfix. The original `main` remains unchanged.
 
 ## Installation order
 

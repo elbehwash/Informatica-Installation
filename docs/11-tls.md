@@ -18,7 +18,7 @@ Include additional approved VIPs or proxy names in SAN only when requested by DN
 
 ## 2. Request certificates before installations
 
-On each appropriate host or approved protected PKI workstation, use the product owner and private working directory (example path; not in repository). Never store passwords in command args, scripts, Git or screenshots. Example PowerCenter domain CSR with OpenSSL 3; repeat for EDC, Oracle, Axon, B2B with corresponding names and allowed EKUs. The signed leaf must include exact SAN values. The CA signs the CSR, not the private key.
+On each appropriate host or approved protected PKI workstation, use the product owner and private working directory (example path; not in repository). Never store passwords in command args, scripts, Git or screenshots. Example PowerCenter domain CSR using the approved OL8 OpenSSL build (normally 1.1.1; verify `openssl version`); repeat for EDC, Oracle, Axon, B2B with corresponding names and allowed EKUs. The signed leaf must include exact SAN values. The CA signs the CSR, not the private key.
 
 ```bash
 umask 077
@@ -71,13 +71,13 @@ Verify exact PEM key encoding, JKS private-key entry password and alias with the
 
 ## 4. Oracle Database TCPS
 
-Execute on cdp-tr-14.pue.local as oracle, after Oracle installation, database creation and certificate request. Initial NETCA TCP setup is local provisioning only. Never expose 1521 for app traffic. Example static, single-instance configuration uses an Oracle 19c wallet; verify the applied RU's TLS parameter spelling and PDB wallet support (current Oracle docs prefer TLS_* and WALLET_ROOT on new builds; earlier builds use SSL_* / WALLET_LOCATION). Use the matching 19c release instructions and selected listener, not a generic wallet overwrite.
+Execute on cdp-tr-14.pue.local as oracle, after Oracle installation, database creation and certificate request. Initial loopback listener on 127.0.0.1:1521 is for local provisioning/registration only; do not bind TCP to the network. Use actual 21c `orabasehome` output and source the profile to set TNS_ADMIN; back up files inside that directory, not old home/network/admin. Never expose 1521 for app traffic. Example static, single-instance configuration uses an Oracle 21c wallet; use the [21c TLS guide](https://docs.oracle.com/en/database/oracle/oracle-database/21/dbseg/configuring-secure-sockets-layer-authentication.html) and verify the exact RU's TLS parameters and wallet layout. The examples use SSL_* / WALLET_LOCATION as documented for 21c. Do not mix in later-version TLS_* parameters unless documented for the actual RU.
 
 Create a PKCS#12 identity from the DB's own signed certificate/key/CA chain, then import to a **new** empty wallet directory. Check `orapki wallet help` / `orapki wallet import_pkcs12` for this RU. Enter wallet/PKCS12 passwords only at prompts. The Oracle auto-login wallet must be readable only by the database owner.
 
 ```bash
 umask 077
-export WALLET_DIR=/u01/app/oracle/security/db-tls
+export WALLET_DIR=/opt/oracle/security/db-tls
 mkdir -p "$WALLET_DIR"
 chmod 700 "$WALLET_DIR"
 orapki wallet create -wallet "$WALLET_DIR"
@@ -88,7 +88,7 @@ orapki wallet create -wallet "$WALLET_DIR" -auto_login
 ls -l "$WALLET_DIR"
 ```
 
-If import is unavailable or the wallet lacks a valid user certificate and trusted CA chain, create CSR/key inside the Oracle wallet using the supported Oracle 19c PKI method and import root/intermediate then signed certificate; stop until certificate SAN and identity are verified. Use same wallet for listener and database identity where documented, or approved per-PDB WALLET_ROOT layout. Do not conflate TLS wallet and TDE wallet. Back up originals of listener.ora/sqlnet.ora. Review the sample templates in config, merge only verified changes. Use TCPS address and server-side wallet config in both listener and sqlnet settings; server-auth one-way TLS with password-based schema authentication, unless mTLS is explicitly required. Set SSL_CLIENT_AUTHENTICATION=FALSE (or TLS_CLIENT_AUTHENTICATION supported RU). Do not disable server identity checking on clients.
+If import is unavailable or the wallet lacks a valid user certificate and trusted CA chain, create CSR/key inside the Oracle wallet using the supported Oracle 21c PKI method and import root/intermediate then signed certificate; stop until certificate SAN and identity are verified. Use same wallet for listener and database identity where documented, or approved per-PDB WALLET_ROOT layout. Do not conflate TLS wallet and TDE wallet. Back up originals of listener.ora/sqlnet.ora. Review the sample templates in config, merge only verified changes. Use TCPS address and server-side wallet config in both listener and sqlnet settings; server-auth one-way TLS with password-based schema authentication, unless mTLS is explicitly required. Set SSL_CLIENT_AUTHENTICATION=FALSE for one-way TLS with password-based authentication (use a later spelling only if explicitly documented for this exact RU). Do not disable server identity checking on clients.
 
 ```bash
 # In maintenance window, after approved merged configuration:
@@ -98,7 +98,7 @@ lsnrctl services LISTENER
 ss -lnt | grep 2484
 ```
 
-If wallet or address changes require restart, stop/start in approved window. Configure service registration for TCPS as required by actual Oracle configuration. Validate INFAPDB registered; use local SYSDBA, check open PDB, then ALTER SYSTEM REGISTER. Test externally with approved CA:
+If wallet or address changes require restart, stop/start in approved window. Keep the sample local-only TCP endpoint for registration if needed. From CDB root use `ALTER SYSTEM SET LOCAL_LISTENER='(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))' SCOPE=BOTH;` only if it matches the actual listener; `ALTER SYSTEM REGISTER;` then check service registration and actual socket binding. Do not allow remote TCP. Validate INFAPDB registered; use local SYSDBA, check open PDB, then ALTER SYSTEM REGISTER. Test externally with approved CA:
 
 ```bash
 bash scripts/check-tls.sh cdp-tr-14.pue.local 2484 /secure/trust/ca-chain.pem

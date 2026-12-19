@@ -1,10 +1,10 @@
 # Informatica-Installation — PUE test environment
 
-End-to-end deployment and upgrade runbooks for Informatica PowerCenter, Enterprise Data Catalog (EDC), B2B Data Exchange and Axon Data Governance with Oracle Database 19c for the supported platform repositories on Oracle Linux 9.9.
+End-to-end deployment and upgrade runbooks for Informatica PowerCenter, Enterprise Data Catalog (EDC), B2B Data Exchange and Axon Data Governance with Oracle Database 21c for the supported platform repositories on Oracle Linux 8.10.
 
 **Baseline:** Informatica 10.5.6 (`informatica_1056_server_linux-x64.tar`). **Target:** 10.5.11 (`informatica_10511_server_linux-x64.tar`). See [media and staging](docs/upgrade-media.md). B2B Data Exchange and Data Transformation must use the separately certified release/plug-in combinations for each stage.
 
-> Production hold: Oracle Database's Linux support is not Informatica application certification. Obtain the exact version-specific PAMs and confirm Oracle Linux 9.9, kernel, Oracle 19c RU, PDB/service-name support, B2B interoperability and support entitlement before production deployment. The scripts are preparation/validation helpers, not unattended commercial installers. No proprietary media or credentials are included.
+> **PUE-only branch:** Oracle Linux 8.10 (x86-64, RHCK candidate) + Oracle Database 21c EE. Oracle publishes an OL8 RPM. Public Informatica 10.5.x announcements include Oracle 21c for the platform, PC repository, MRS and EDC deployment, but exact 10.5.6/10.5.11 PAM rows, B2B and Axon interoperability, kernel/client/RU and TLS support remain gates. Oracle 21c is an innovation release (Premier Support ends July 2027 per Oracle's October 2026 policy; no Extended Support). The public base RPM is old and unpatched; it is suitable only for a security-approved isolated functional lab if a current RU is unavailable. Do not treat this branch as a GStats production architecture or downgrade/reimage an active Cloudera node. The scripts are preparation/validation helpers, not unattended commercial installers. No proprietary media or credentials are included.
 
 ## Assigned environment
 
@@ -16,7 +16,7 @@ PUE test — pue.local. Three assigned servers; no customer infrastructure detai
 |---|---|
 | PowerCenter / Data Engineering | cdp-tr-12.pue.local |
 | EDC | cdp-tr-13.pue.local |
-| Oracle 19c | cdp-tr-14.pue.local |
+| Oracle 21c | cdp-tr-14.pue.local |
 | Axon | cdp-tr-14.pue.local |
 | B2B | cdp-tr-12.pue.local (proposed co-location; pending confirmation and PAM/capacity) |
 
@@ -24,7 +24,11 @@ See [inventory](config/hosts.csv) and [TLS endpoint register](config/tls-endpoin
 
 ## Upgrade rehearsal branch
 
-Install 10.5.6 first with mandatory TLS, validate and capture discovery baseline, then rehearse the hotfix to 10.5.11. The customer environment is separately documented; this three-host lab cannot prove customer HA/cluster scale on its own. Use the [same read-only collector](docs/upgrade-discovery.md) before and after the hotfix. The original `main` remains unchanged.
+Install 10.5.6 first with mandatory TLS, validate and capture discovery baseline, then rehearse the hotfix to 10.5.11. The customer environment is separately documented; this three-host lab cannot prove customer HA/cluster scale on its own. Use the [same read-only collector](docs/upgrade-discovery.md) before and after the hotfix. This branch is based on the prior `upgrade-10.5.6-to-10.5.11` branch (OL9.9 + Oracle 19c) and preserves it and `main` as reference. Keep the same OL8.10 / 21c RU across the 10.5.6 baseline and 10.5.11 hotfix; no Oracle or OS upgrade in the application hotfix window.
+
+## Rebuild checkpoint
+
+The previous OL9.9 hosts were active Cloudera workers. Do not perform an in-place major-version downgrade or destructive reprovisioning; arrange approved cluster decommission/drain and backups, or provision separate OL8.10 guests with approved DNS/identity. Recollect CPU, RAM, disks, network, kernel, swap and listeners after rebuild. Do not reuse the old Oracle 19c home, inventory, binaries or public RPM. No host changes are performed by this repository.
 
 ## Installation order
 
@@ -34,7 +38,7 @@ Install 10.5.6 first with mandatory TLS, validate and capture discovery baseline
 | 0a | [Three-host implementation constraints](docs/13-topology.md) | All |
 | 0b | [TLS and certificate preparation](docs/11-tls.md) | PKI / all |
 | 1 | [Oracle Linux prerequisites](docs/01-linux.md) | All |
-| 2 | [Oracle Database 19c installation](docs/02-oracle-19c.md) | Database |
+| 2 | [Oracle Database 21c installation](docs/02-oracle-21c.md) | Database |
 | 3 | [Repository schemas and Oracle clients](docs/03-repositories.md) | Database / clients |
 | 4 | [PowerCenter 10.5.6](docs/04-powercenter.md) | PC / Windows |
 | 5 | [EDC 10.5.6](docs/05-edc.md) | EDC |

@@ -5,7 +5,7 @@ The test replicates the application and TLS configuration pattern of the future 
 | Order | Host | Implementation |
 |---:|---|---|
 | 1 | cdp-tr-12.pue.local, cdp-tr-13.pue.local, cdp-tr-14.pue.local | Inventory; verify no current CDP/service conflict; DNS, NTP, OS and required RPMs, PKI and security |
-| 2 | cdp-tr-14.pue.local | Oracle 19c licensed edition/RU, INFACDB + INFAPDB, TCPS, schema owners and RMAN |
+| 2 | cdp-tr-14.pue.local | Oracle 21c licensed edition/RU, INFACDB + INFAPDB, TCPS, schema owners and RMAN |
 | 3 | cdp-tr-12.pue.local | PowerCenter 10.5.6 domain (Domain_PC), Node_PC01, PCRS_PC, PCIS_PC, WSH_PC; TLS and Windows client |
 | 4 | cdp-tr-13.pue.local | Separate EDC 10.5.6 domain (Domain_EDC), Node_EDC01, ICS/CS/MRS/DIS per deployment; supported cluster topology; TLS |
 | 5 | cdp-tr-14.pue.local | Install Axon with own supported PostgreSQL, separate user and storage. Configure HTTPS and EDC integration |
@@ -28,7 +28,7 @@ bash scripts/preflight.sh
 for h in cdp-tr-12.pue.local cdp-tr-13.pue.local cdp-tr-14.pue.local; do getent hosts "$h"; done
 ```
 
-Do not rename any host, change kernel, remove existing CDP software, or use conflicting services. If these hosts are still part of an active Cloudera cluster, provision separate guests or obtain formal planned co-location approval. Inventory existing listeners before reserving service ranges and confirm CA-signed certificates for existing FQDNs.
+Do not rename any host, change kernel, remove existing CDP software, or use conflicting services outside an approved rebuild/decommission. The planned OS is OL8.10 x86-64; RHCK candidate is preferred for EDC. Do not in-place downgrade the existing OL9.9 machines. If these hosts are still part of an active Cloudera cluster, provision separate guests or obtain formal planned co-location approval. Inventory existing listeners before reserving service ranges and confirm CA-signed certificates for existing FQDNs.
 
 ## Port assignment (proposal)
 
@@ -48,4 +48,4 @@ Do not open all listed ports globally. Set explicit allowed client source networ
 
 ## Lab capacity gate
 
-No CPU/RAM/disk specifications supplied for test nodes. Validate Oracle requirements plus Axon/PostgreSQL headroom simultaneously; DBCA memory example (16 GB) is not automatically safe on cdp-tr-14. EDC single-node deployment is conditional on 10.5.6 and 10.5.11 support and RAM/disk. If certified cluster infrastructure cannot fit, allocate additional lab hosts. Do not collapse separate PC and EDC domains just to fit. Test only synthetic metadata and sample data. B2B remains optional/pending assignment.
+Validate the newly provisioned OL8.10 hosts; pre-rebuild resource observations may be stale. Validate Oracle requirements plus Axon/PostgreSQL headroom simultaneously; DBCA memory example (6 GiB) is not automatically safe on cdp-tr-14. EDC single-node deployment is conditional on 10.5.6 and 10.5.11 support and RAM/disk. If certified cluster infrastructure cannot fit, allocate additional lab hosts. Do not collapse separate PC and EDC domains just to fit. Test only synthetic metadata and sample data. B2B remains optional/pending assignment.

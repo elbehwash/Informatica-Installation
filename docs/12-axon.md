@@ -2,11 +2,11 @@
 
 **Axon is a separate product with separate 7.x release numbering.** Candidate Axon 7.3.x, exact supported release must be confirmed against the 10.5.6 and 10.5.11 EDC PAM and OS. Axon uses a supported PostgreSQL repository (installer-managed/local or certified external arrangement), not an Oracle schema. Oracle is retained for Informatica domains, PC/MRS, and supported B2B repositories.
 
-Primary Axon host: **cdp-tr-14.pue.local**. Oracle 19c shares this machine. Use a different user, directories, filesystem capacity and resource allocation for Axon and its PostgreSQL services.
+Primary Axon host: **cdp-tr-14.pue.local**. Oracle 21c shares this machine. Use a different user, directories, filesystem capacity and resource allocation for Axon and its PostgreSQL services.
 
 ## 1. Preinstallation gates
 
-Get Axon full installer, license, exact prerequisite/system requirements, supported PostgreSQL deployment, any required Elasticsearch/Logstash and Agent packages for that build. Do not choose arbitrary package versions or install missing dependencies from unofficial mirrors. Validate OS/kernel, free space, memory/CPU and ports; Axon support on OL9.9 is not yet confirmed. If required, use a separately certified application host/VM. Confirm TLS prerequisites and prepare key/cert chain in [TLS implementation](11-tls.md).
+Get Axon full installer, license, exact prerequisite/system requirements, supported PostgreSQL deployment, any required Elasticsearch/Logstash and Agent packages for that build. Do not choose arbitrary package versions or install missing dependencies from unofficial mirrors. Validate OS/kernel, free space, memory/CPU and ports; Axon support on OL8.10 and selected kernel is not yet confirmed; use only its exact certified build and PostgreSQL, not Oracle 21c. If required, use a separately certified application host/VM. Confirm TLS prerequisites and prepare key/cert chain in [TLS implementation](11-tls.md).
 
 As root on assigned Axon host (fresh system only, verify existing users):
 ```bash

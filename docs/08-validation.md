@@ -4,9 +4,9 @@ Use this checklist at 10.5.6 baseline and repeat at 10.5.11. Attach actual evide
 
 | ID | Test | Expected result |
 |---|---|---|
-| V01 | OS/kernel/PAM | Approved for each actual product and driver |
+| V01 | OS/kernel/PAM | Actual OL8.10 x86-64 and exact kernel (RHCK candidate), 21c RU/PDB/client/driver must be approved for both builds and each product |
 | V02 | DNS, NTP, disks, limits | Correct addresses, synchronized, headroom |
-| V03 | Oracle OPatch and SQL registry | Intended RU, SUCCESS in root and PDB |
+| V03 | Oracle OPatch and SQL registry | Intended 21c RU, SUCCESS for applied SQL patches in root/PDB; base-only lab recorded as exception, not certified go-live |
 | V04 | Oracle service and users | Listener reachable, INFAPDB READ WRITE, each owner valid |
 | V05 | DB DDL smoke test | Create/insert/read/drop test object as each owner |
 | V06 | Domain services | Both gateway nodes/domains healthy, no repeated fatal errors |
@@ -28,7 +28,7 @@ Use this checklist at 10.5.6 baseline and repeat at 10.5.11. Attach actual evide
 | V23 | TLS enforcement | TCPS authenticated, certificate SAN/chain valid, negative tests reject untrusted/expired peer and plaintext access |
 | V21 | Operations handover | Monitoring, alert routing, support entitlement and runbook signed |
 
-On Linux `bash scripts/preflight.sh` captures diagnostics. `bash scripts/check-tcp.sh HOST PORT` performs a non-invasive connection test. On Oracle server `sqlplus / as sysdba @sql/validate-repositories.sql` reports DB schema status. Do not conflate port listening with application health.
+On Linux `bash scripts/preflight.sh` captures diagnostics. `bash scripts/check-tcp.sh HOST PORT` performs a non-invasive connection test. On Oracle server first `sqlplus -L / as sysdba @sql/check-oracle-ready.sql`, then `sqlplus / as sysdba @sql/validate-repositories.sql` reports DB schema status. Do not conflate port listening with application health.
 
 ## Evidence template
 

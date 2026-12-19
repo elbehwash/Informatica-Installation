@@ -3,14 +3,20 @@
 Retrieve exact release PAMs and customer-entitled media before execution. Public material establishes workflows, not all specific certified combinations. Links to later 10.5.x guides inform similar workflows; exact 10.5.6 media/guide takes precedence.
 
 ## Oracle
-- [19c Linux installation guide](https://docs.oracle.com/en/database/oracle/oracle-database/19/ladbi/)
-- [19c Oracle Linux 9 / RHEL 9 release notes](https://docs.oracle.com/en/database/oracle/oracle-database/19/rnrdm/installing-oracle-database-19c-oracle-linux-9-and-red-hat-enterprise-linux-9.html)
-- [Oracle Linux 9 kernel and RPM requirements](https://docs.oracle.com/en/database/oracle/oracle-database/19/cwlin/supported-oracle-linux-9-distributions-for-x86-64.html)
-- [Oracle 19c downloads](https://www.oracle.com/database/technologies/oracle19c-linux-downloads.html)
-- [My Oracle Support (RU, OPatch and README)](https://support.oracle.com/)
-- [Oracle 64-bit client Linux 9 notes](https://docs.oracle.com/en/database/oracle/oracle-database/19/rnrdm/installing-oracle-database-client-64-bit-19c-19.32-oracle-linux-9-and-red-hat-enterprise-linux.html)
+- [21c Linux installation guide](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/)
+- [21c Oracle Linux 8 requirements and kernel](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/supported-oracle-linux-8-distributions-for-x86-64.html)
+- [21c official Linux x86-64 downloads (OL8 RPM and SHA-256)](https://www.oracle.com/database/technologies/oracle21c-linux-downloads.html)
+- [21c RPM installation procedure](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/running-rpm-packages-to-install-oracle-database.html)
+- [21c swap and server checklist](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/server-configuration-checklist-for-oracle-database-installation.html)
+- [21c read-only home path changes](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/file-path-directory-changes-read-only-oracle-home.html)
+- [21c Administrator's Guide / DBCA](https://docs.oracle.com/en/database/oracle/oracle-database/21/admin/)
+- [21c Linux client guide](https://docs.oracle.com/en/database/oracle/oracle-database/21/lacli/)
+- [Oracle Lifetime Support Policy chart](https://www.oracle.com/assets/lsp-tech-chart-069290.pdf) (21c innovation release, Premier Support ends July 2027 per October 2026 chart)
+- [My Oracle Support (21c RU, OPatch and README)](https://support.oracle.com/)
 
 ## Informatica
+- [Public 10.5.x Upgrade Planner (earlier 21c platform, PC repo, MRS and EDC support announcements)](https://success.informatica.com/upgrade-kit-10-5.html)
+- [10.5.x EDC Upgrade Planner (PAM context)](https://success.informatica.com/upgrade-kit-10-5/Enterprise-Data-Catalog.html)
 - [Product Availability Matrices](https://network.informatica.com/community/informatica-network/product-availability-matrices)
 - [10.5.6 release notes](https://docs.informatica.com/content/dam/source/GUID-9/GUID-952D8DEB-763F-49CE-BFCD-F8150F3555AB/1/en/IN_1056_ReleaseNotes1056_en.pdf)
 - [PowerCenter installation and upgrade planning](https://success.informatica.com/upgrade-kit-10-5/Power-Center.html)
@@ -28,8 +34,8 @@ Retrieve exact release PAMs and customer-entitled media before execution. Public
 ## TLS and Axon sources
 - [Informatica 10.5.6 Security Guide](https://docs.informatica.com/content/dam/source/GUID-4/GUID-4B4BADBE-A550-4D38-A746-03239F2C140C/52/en/IN_1056_SecurityGuide_en.pdf)
 - [Secure Repository JDBC connection strings (10.5.11; verify 10.5.6 driver)](https://docs.informatica.com/data-quality-and-governance/informatica-data-quality/10-5-11/installation-for-powercenter-and-data-quality/part-2--before-you-install-the-services/record-information-for-installer-prompts/connection-string-to-a-secure-database.html)
-- [Oracle 19c TLS configuration](https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/about-configuring-tls-oracle-database.html)
-- [Oracle wallet orapki utility](https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/managing-oracle-wallets-orapki-utility.html)
+- [Oracle 21c TLS configuration](https://docs.oracle.com/en/database/oracle/oracle-database/21/dbseg/configuring-secure-sockets-layer-authentication.html)
+- [Oracle wallet orapki utility](https://docs.oracle.com/en/database/oracle/oracle-database/21/dbseg/stong-authentication-administration-tools.html)
 - [Axon HTTPS login (7.3.8 reference; confirm selected build)](https://docs.informatica.com/data-quality-and-governance/axon-data-governance/7-3-8/installation-guide/after-you-run-the-installer/log-in-to-axon.html)
 - [Axon PostgreSQL backup](https://docs.informatica.com/data-quality-and-governance/axon-data-governance/7-3-8/upgrade-guide/before-you-upgrade/back-up-database.html)
 - [Informatica Axon/EDC integration accelerator](https://success.informatica.com/learning-path/solution-accelerators/axon-edc-integration-and-axon-data-marketplace.html)

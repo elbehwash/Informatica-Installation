@@ -3,10 +3,15 @@
 | Property | Example |
 |---|---|
 | Environment | PUE testing (pue.local) |
+| OS / kernel | Oracle Linux 8.10 x86-64 / RHCK 4.18 series candidate; verify actual build/PAM |
+| DB version | 21c EE; OL8 RPM, 21.3 base; approved RU pending |
+| DB data / FRA / backup staging | /opt/oracle/oradata; /opt/oracle/fast_recovery_area; /opt/oracle/backup (approved separate mounts or capacity budget) |
+| DB memory / swap | 6 GiB initial DBCA target example; 16 GiB swap if RAM >16 GiB (HugePages adjustment); validate headroom |
 | DB host / service | cdp-tr-14.pue.local / INFAPDB |
 | DB TCPS / certificate identity | 2484 proposed; verify SAN/DN with TLS guide |
 | DB CDB/SID | INFACDB |
-| Oracle Home | /u01/app/oracle/product/19c/dbhome_1 |
+| Oracle Home | /opt/oracle/product/21c/dbhome_1 (verify actual RPM path) |
+| TNS_ADMIN (21c read-only home) | actual `orabasehome` output + /network/admin |
 | Oracle RU / kernel / PAM approval | TBD after verification |
 | PC host / node / domain | cdp-tr-12.pue.local / Node_PC01 / Domain_PC |
 | PC home | /opt/informatica/powercenter |

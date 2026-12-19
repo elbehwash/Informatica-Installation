@@ -1,6 +1,10 @@
-# 01 — Oracle Linux 9.9 preparation
+# 01 — Oracle Linux 8.10 preparation
 
-Run on each Linux application host as root; DB-specific RPM setup is in [Oracle installation](02-oracle-19c.md).
+Run on each Linux application host as root; DB-specific RPM setup is in [Oracle installation](02-oracle-21c.md).
+
+## 0. Reprovision safely
+
+Use clean, approved OL8.10 x86-64 hosts or dedicated guests. Before reusing any active CDP worker, have the Cloudera owner drain/decommission the role safely, retain backups and approve the rebuild. Do not attempt a DNF major-version downgrade from OL9. Do not restore old 19c binaries or overwrite Oracle inventory. Install RHCK as the planned kernel during provisioning (confirm both application PAMs first; the earlier EDC OL8 announcement was RHCK-only). Do not select UEK merely because it is the default.
 
 ## 1. Verify baseline
 
@@ -12,26 +16,29 @@ uname -r
 grubby --default-kernel
 lscpu; free -h; swapon --show; lsblk; df -hT
 dnf repolist --enabled
-hostname -f; getent hosts "$(hostname -f)"
+hostname -f; getent ahostsv4 "$(hostname -f)"
+getent hosts "$(hostname -f)"
 getenforce; systemctl status firewalld
 ```
 
-Do not change kernel, disable SELinux, or downgrade packages to force installation. Approve OS update/reboot policy before running DNF; OL9 minor-release updates may change 9.9 to a later minor version. Confirm PAM for application nodes first.
+Do not change kernel, disable SELinux, or downgrade packages to force installation. Approve OS update/reboot policy before running DNF; Confirm VERSION_ID=8.10, x86_64 and RHCK 4.18.0 series with approved current errata. Do not use old packages to force a minor version; verify the actual kernel build against each PAM. Confirm PAM for application nodes first. If previously shared, check CDP services and YARN resource reservation before any package, sysctl, limits or firewall modification.
 
 ## 2. Install application dependencies
 
-Candidate baseline from the Linux family; reconcile with the exact 10.5.6/10.5.11 product requirements and EDC cluster preflight. List installed or available RPMs before installing. Use only approved OL repositories.
+Candidate OL8 baseline for application nodes (not the Oracle Database prerequisite list); reconcile with the exact 10.5.6/10.5.11 product requirements and EDC cluster preflight. List installed or available RPMs before installing. Use only approved OL repositories.
+
+Preview the same transaction with `dnf --assumeno install ...` and approve it; keep BaseOS/AppStream and any required approved OL8 channels enabled. Do not add EL7/EL9 repositories. Install only available, required signed packages.
 
 ```bash
 dnf install -y glibc glibc-devel libgcc libstdc++ libaio libnsl libnsl2 \
-  libxcrypt-compat ncurses-libs zlib openssl openssl-libs \
+  ncurses-libs zlib openssl openssl-libs \
   libX11 libXext libXi libXtst libXrender unixODBC numactl ksh perl \
   tar gzip unzip zip which procps-ng net-tools bind-utils nmap-ncat \
   chrony lsof sysstat
 ldconfig -p | grep -E 'libssl|libcrypto|libnsl|libaio|libcrypt|libncurses'
 ```
 
-If the vendor specifically requires a compatibility library, install the appropriate Oracle-signed RPM from an approved repo. Never link libssl.so.1.1 to libssl.so.3, copy glibc from older hosts, or alter system-wide LD_LIBRARY_PATH. Use the vendor-provided JDK and matching client bits.
+If the vendor specifically requires a compatibility library, install the appropriate Oracle-signed RPM from an approved repo. Never symlink incompatible OpenSSL libraries, copy glibc from older hosts, or alter system-wide LD_LIBRARY_PATH. Use the vendor-provided JDK and matching client bits.
 
 ## 3. Account and storage
 

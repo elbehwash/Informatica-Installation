@@ -1,4 +1,4 @@
-fqdn,role,cpu,ram_gb,storage_gb,status
-cdp-tr-12.pue.local,PowerCenter; proposed B2B co-location,,,,assigned PowerCenter; B2B pending confirmation
-cdp-tr-13.pue.local,EDC,,,,assigned; single-node topology conditional
-cdp-tr-14.pue.local,Oracle 19c and Axon,,,,assigned; resource and OS certification gate
+fqdn,role,cpu,ram_gb,storage_gb,status,planned_os,planned_kernel
+cdp-tr-12.pue.local,PowerCenter; proposed B2B co-location,,,,assigned PowerCenter; B2B pending confirmation,Oracle Linux 8.10 x86_64,RHCK candidate
+cdp-tr-13.pue.local,EDC,,,,assigned; single-node topology conditional,Oracle Linux 8.10 x86_64,RHCK candidate
+cdp-tr-14.pue.local,Oracle 21c and Axon,,,,assigned; resource and OS certification gate,Oracle Linux 8.10 x86_64,RHCK candidate

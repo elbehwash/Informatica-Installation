@@ -2,7 +2,7 @@
 
 ## 1. Schema isolation
 
-Recommended single PDB INFAPDB with separate users/tablespaces:
+Oracle 21c requires the multitenant architecture. Recommended single PDB INFAPDB with separate users/tablespaces:
 
 | Owner | Tablespace | Initial / max | Use |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Recommended single PDB INFAPDB with separate users/tablespaces:
 | INFA_B2B_REPO | B2B_REPO_TS | 5 / 100 GB | B2B repository |
 | INFA_B2B_ODS | B2B_ODS_TS | 10 / 200 GB | Optional reporting ODS |
 
-Add separate schemas for DIS cache, workflows or CMS only when enabled and documented. EDC catalog stores managed by Informatica Cluster Service are not arbitrary Oracle schemas. Set sizing/quotas based on workload. Do not use SYS/SYSTEM/DBA as Informatica owners. No public synonyms.
+Add separate schemas for DIS cache, workflows or CMS only when enabled and documented. EDC catalog stores managed by Informatica Cluster Service are not arbitrary Oracle schemas. Set sizing/quotas based on workload. The four core schemas start at 14 GB and have combined AUTOEXTEND ceilings of 240 GB; optional schemas add up to 500 GB of additional ceilings. On a small/shared PUE disk, do not blindly use these illustrative maximums: budget data, system/temp/undo/redo, FRA, backup, OS and all other services, and reduce MAXSIZE/QUOTA in a local reviewed copy before execution if needed. No new files without approved capacity. Do not use SYS/SYSTEM/DBA as Informatica owners. No public synonyms.
 
 ## 2. Create owners
 
@@ -23,7 +23,11 @@ DB admin must review the actual 10.5.6 and 10.5.11 setup guides. The provided SQ
 From repo checkout on DB server, logged in as oracle:
 
 ```bash
-sqlplus / as sysdba @sql/create-repositories.sql
+# Mandatory read-only DB/PDB/OMF checkpoint (must complete successfully):
+sqlplus -L / as sysdba @sql/check-oracle-ready.sql
+# Continue only if this exits successfully AND the remaining gates are approved.
+# Then create only approved owners:
+sqlplus -L / as sysdba @sql/create-repositories.sql
 # optional separate scripts, only if features are selected and B2B placement approved:
 sqlplus / as sysdba @sql/create-b2b-repo.sql
 sqlplus / as sysdba @sql/create-profile.sql
@@ -49,11 +53,20 @@ Use the secure database/custom JDBC option when required to enforce TCPS; never 
 
 ## 4. Native Oracle client
 
-Where OCI/PowerCenter connections require an Oracle client, select the certified 19c build and matching architecture. Use Oracle's OL9 client install procedure with required RU and one-offs, or approved Instant Client if specifically supported. Oracle's documented 32-bit client prerequisites differ from 64-bit. Windows PowerCenter clients must have compatible Oracle client bitness for native connections.
+Where OCI/PowerCenter connections require an Oracle client, select the PAM-certified client release/RU and matching architecture for both 10.5.6 and 10.5.11 with the 21c server. A working 21c server does not automatically certify a 21c client or bundled JDBC driver. Use Oracle's [21c Linux client documentation](https://docs.oracle.com/en/database/oracle/oracle-database/21/lacli/) or approved Instant Client if certified. Windows PowerCenter clients must have compatible Oracle client bitness for native connections.
 
 Example (authorized Instant Client RPMs staged locally, if allowed):
 ```bash
-sudo dnf install ./oracle-instantclient19*-basic-*.rpm ./oracle-instantclient19*-sqlplus-*.rpm
+# Substitute the exact, matching PAM-approved Basic and SQL*Plus RPM filenames from the Oracle download site.
+# Example for approved 21c client RPMs, after checking signatures/versions:
+ls -lh ./oracle-instantclient*-basic-*.rpm ./oracle-instantclient*-sqlplus-*.rpm
+# Set these to the exact files listed/approved above, then verify each signature.
+BASIC_RPM=/approved/staging/EXACT_BASIC_RPM_FILENAME
+SQLPLUS_RPM=/approved/staging/EXACT_SQLPLUS_RPM_FILENAME
+rpm -Kv "$BASIC_RPM" "$SQLPLUS_RPM"
+# Stop on invalid/missing signatures; approve the preview before installing.
+sudo dnf --assumeno --setopt=localpkg_gpgcheck=1 install "$BASIC_RPM" "$SQLPLUS_RPM"
+sudo dnf --setopt=localpkg_gpgcheck=1 install "$BASIC_RPM" "$SQLPLUS_RPM"
 sudo install -d -m 0755 /etc/oracle/network/admin
 sudo cp config/tnsnames.ora.example /etc/oracle/network/admin/tnsnames.ora
 # Configure the client wallet/CA and sqlnet.ora according to the TLS guide first.

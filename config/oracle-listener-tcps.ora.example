@@ -1,9 +1,10 @@
-# Merge with actual listener.ora after confirming Oracle 19c RU and approved wallet location.
-# TCPS endpoint and local IPC; keep any temporary TCP provisioning listener inaccessible remotely.
+# Merge with actual listener.ora after confirming Oracle 21c RU and approved wallet location.
+# TCPS remote endpoint + loopback-only TCP and local IPC for local registration/administration. Merge into actual TNS_ADMIN (21c read-only home).
 LISTENER =
  (DESCRIPTION_LIST =
   (DESCRIPTION =
+   (ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))
    (ADDRESS=(PROTOCOL=TCPS)(HOST=cdp-tr-14.pue.local)(PORT=2484))
    (ADDRESS=(PROTOCOL=IPC)(KEY=EXTPROC1521))))
-WALLET_LOCATION=(SOURCE=(METHOD=FILE)(METHOD_DATA=(DIRECTORY=/u01/app/oracle/security/db-tls)))
+WALLET_LOCATION=(SOURCE=(METHOD=FILE)(METHOD_DATA=(DIRECTORY=/opt/oracle/security/db-tls)))
 SSL_CLIENT_AUTHENTICATION=FALSE

@@ -3,7 +3,7 @@
 ## 1. Security hardening
 
 - Run Oracle (oracle) and Informatica (informatica) under separate non-root service accounts. Protect installation homes, SQL credentials, document stores and domain encryption key directory with minimum permissions. Do not store secrets in Git, terminal history, process args or shared logs.
-- Require domain TLS and Administrator HTTPS with organization-trusted certificates, correct SANs and certificate chain. Configure secure B2B/EDC endpoints, WSH, database (TCPS or approved encrypted connectivity) and clients according to product-specific guide. Test without curl -k or trust-all.
+- Require domain TLS and Administrator HTTPS with organization-trusted certificates, correct SANs and certificate chain. Configure secure B2B/EDC endpoints, WSH, database (TCPS with verified identity) and clients according to product-specific guide. Test without curl -k or trust-all.
 - Restrict network source CIDRs to app/admin/partner endpoints; don't publish Oracle DB, internal EDC services or domain gateway publicly. Maintain actual port inventory; keep SELinux and firewalld enabled.
 - Configure LDAP/AD group mapping and TLS where required, separate admin/operator/developer/reader/partner accounts, restrict test data and audit access, change default credentials, lock unused accounts. Kerberos requires a design and the documented domain creation/conversion procedure, not ad hoc switching.
 - Back up truststores and encryption keys securely, test renewal and expiry. Configure server/log time synchronization, patch workflow, and review vendor security advisories.
@@ -11,7 +11,7 @@
 ## 2. Automatic startup
 
 ### Oracle
-Single-instance standalone example; no Oracle Restart/Grid. Check /etc/oratab has `INFACDB:/u01/app/oracle/product/19c/dbhome_1:Y`. Review supplied systemd example and actual mount dependencies. As root:
+Single-instance standalone example; no Oracle Restart/Grid. Check /etc/oratab has `INFACDB:/opt/oracle/product/21c/dbhome_1:Y`. The 21c RPM home is read-only in configuration-path terms: source the Oracle profile from the database runbook, record actual `orabasehome`, and set the unit TNS_ADMIN to the actual directory. Review supplied systemd example and actual mount dependencies. Ensure a PDB saved state, proper listener, no duplicate vendor service or Grid wrapper and test the unit's return codes. As root:
 ```bash
 install -m 0644 config/oracle-database.service.example /etc/systemd/system/oracle-database.service
 systemctl daemon-reload
@@ -37,17 +37,17 @@ Use supported Admin logs/CLI/API; alert on sustained resource use and failed job
 
 ## 4. Oracle backup
 
-Ensure ARCHIVELOG enabled and approved RPO/RTO. As oracle:
+Ensure ARCHIVELOG enabled, an approved RPO/RTO, backup separate from data/FRA and sufficient disk capacity. The example backup path is staging; require a tested independent protected destination. Do not place unbounded backups on a shared root filesystem. As oracle:
 ```bash
-mkdir -p /u04/backup/logs
+mkdir -p /opt/oracle/backup/logs
 rman target /
 ```
 
 ```text
 CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
 CONFIGURE CONTROLFILE AUTOBACKUP ON;
-CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '/u04/backup/%F';
-CONFIGURE CHANNEL DEVICE TYPE DISK FORMAT '/u04/backup/%d_%T_%U.bkp';
+CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '/opt/oracle/backup/%F';
+CONFIGURE CHANNEL DEVICE TYPE DISK FORMAT '/opt/oracle/backup/%d_%T_%U.bkp';
 SHOW ALL;
 ```
 

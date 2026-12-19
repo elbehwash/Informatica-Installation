@@ -1,6 +1,6 @@
 # 09 — Upgrade from 10.5.6 to 10.5.11
 
-PowerCenter and EDC 10.5.x direct hotfix path to 10.5.11 is documented; B2B release interoperability/plug-ins must be validated separately. Use the approved 10.5.11 hotfix instructions for exact release-specific actions and prerequisites rather than a fresh reinstall. Avoid simultaneous OS and Oracle upgrades unless required. Do not assume all product components use 10.5.11 numbering.
+PowerCenter and EDC 10.5.x direct hotfix path to 10.5.11 is documented; B2B release interoperability/plug-ins must be validated separately. Use the approved 10.5.11 hotfix instructions for exact release-specific actions and prerequisites rather than a fresh reinstall. This branch rehearses the application hotfix on a stable OL8.10 x86-64 / approved kernel and Oracle 21c exact RU. Complete OS/DB rebuild and baseline validation first; do not combine this rehearsal with an OS or Oracle major-version/RU change. The GStats production database strategy is independent. Do not assume all product components use 10.5.11 numbering.
 
 See [exact media](upgrade-media.md) and [discovery](upgrade-discovery.md). Baseline and target must both retain TLS (no plaintext fallback); run the collector before and after the rehearsal.
 

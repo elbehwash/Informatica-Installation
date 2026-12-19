@@ -4,9 +4,9 @@
 |---|---|
 | Installer OS unsupported | Check /etc/os-release, uname -r, PAM and exact installer build. Move application to certified OS or get vendor-approved fix. Never fake OS or force prerequisite checks. |
 | Native library missing | Inspect vendor dependency list, `ldconfig -p`, `ldd` only for trusted executable; install signed compatible package or supported client. No ABI symlinks. |
-| Oracle installer prerequisite | Confirm OL8.10 x86-64, approved RHCK/kernel, `oracle-database-preinstall-21c` and OL8-specific 21c EE RPM, signatures, swap/limits, real patch inventory and DBCA trace. Never mix 19c/OL9 patches or use CV_ASSUME_DISTID/ignorePreReqs to bypass errors. |
-| DBCA NPE / DBT-09101 | Check `/opt/oracle/cfgtoollogs/dbca`, `dbca -silent -executePrereqs -databaseConfigType SINGLE`, actual kernel and approved RU. Do not install RAC/Grid merely to satisfy stale context or install EL7 compatibility packages. |
-| ORA-01034 / idle instance | RPM installs binaries, not a DB. Ensure DBCA created INFACDB/INFAPDB, PDB READ WRITE and OMF set; run readiness SQL before creating schemas. |
+| Oracle installer prerequisite | Confirm OL8.10 x86-64, approved RHCK/kernel, `oracle-database-preinstall-21c` and 21c EE database-home ZIP, checksum, OUI inventory/root script logs, swap/limits, real patch inventory and DBCA trace. Never mix 19c/OL9 patches or use CV_ASSUME_DISTID/ignorePreReqs to bypass errors. |
+| DBCA NPE / DBT-09101 | Check `/u01/app/oracle/cfgtoollogs/dbca`, `dbca -silent -executePrereqs -databaseConfigType SINGLE`, actual kernel and approved RU. Do not install RAC/Grid merely to satisfy stale context or install EL7 compatibility packages. |
+| ORA-01034 / idle instance | Software-only OUI installs binaries, not a DB. Ensure DBCA created ORCL (SID orcl) / INFAPDB, PDB READ WRITE and OMF set; run readiness SQL before creating schemas. |
 | 21c network file missing | Use `orabasehome`, `orabaseconfig`, actual TNS_ADMIN; 21c read-only home separates mutable config from binaries. |
 | ORA-12514 | lsnrctl services, PDB open, actual registered service name and TNS. Use service not CDB SID. |
 | ORA-01017 / ORA-28000 | Verify schema in INFAPDB, vault secret/account state/profile and appropriate lockout remediation; never log password. |

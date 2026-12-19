@@ -1,12 +1,20 @@
 # 01 — Oracle Linux 8.10 preparation
 
-Run on each Linux application host as root; DB-specific RPM setup is in [Oracle installation](02-oracle-21c.md).
+Run on each Linux application host as root; DB-specific ZIP/OUI setup is in [Oracle installation](02-oracle-21c.md).
 
 ## 0. Reprovision safely
 
 Use clean, approved OL8.10 x86-64 hosts or dedicated guests. Before reusing any active CDP worker, have the Cloudera owner drain/decommission the role safely, retain backups and approve the rebuild. Do not attempt a DNF major-version downgrade from OL9. Do not restore old 19c binaries or overwrite Oracle inventory. Install RHCK as the planned kernel during provisioning (confirm both application PAMs first; the earlier EDC OL8 announcement was RHCK-only). Do not select UEK merely because it is the default.
 
-## 1. Verify baseline
+## 1. Verify host identity and baseline
+
+| Host | IPv4 |
+|---|---|
+| inf-pc-edc-01.pue.local | 192.168.100.30 |
+| inf-pc-edc-02.pue.local | 192.168.100.31 |
+| inf-orc-ax.pue.local | 192.168.100.32 |
+
+During fresh provisioning, set the corresponding FQDN using hostnamectl (only on the correct new host). Network team configures the assigned address, prefix, gateway and DNS via the actual interface/NetworkManager; prefix, gateway and DNS servers have not been confirmed. Do not assume they match an earlier CDP host. Prefer matching A/PTR DNS records; if a local fallback is approved, review and merge [the hosts-file example](../config/hosts.example) into /etc/hosts, preserving localhost lines and removing only conflicting obsolete lab aliases. Do not map the machine FQDN to loopback. On every host run the preflight and verify each peer resolves to the assigned non-loopback IPv4 address.
 
 ```bash
 cat /etc/oracle-release
@@ -16,7 +24,11 @@ uname -r
 grubby --default-kernel
 lscpu; free -h; swapon --show; lsblk; df -hT
 dnf repolist --enabled
-hostname -f; getent ahostsv4 "$(hostname -f)"
+hostname -f; ip -br addr; getent ahostsv4 "$(hostname -f)"
+getent ahostsv4 inf-pc-edc-01.pue.local
+getent ahostsv4 inf-pc-edc-02.pue.local
+getent ahostsv4 inf-orc-ax.pue.local
+ip route
 getent hosts "$(hostname -f)"
 getenforce; systemctl status firewalld
 ```
@@ -79,7 +91,7 @@ firewall-cmd --get-active-zones
 firewall-cmd --zone=public --permanent --add-rich-rule='rule family="ipv4" source address="192.0.2.0/24" port port="8443" protocol="tcp" accept'
 firewall-cmd --reload
 firewall-cmd --zone=public --list-all
-nc -vz -w 3 cdp-tr-14.pue.local 2484
+nc -vz -w 3 inf-orc-ax.pue.local 2484
 ```
 
 Do not enable a new firewall or reload remote-access rules until SSH access is protected. Keep SELinux enforcing and inspect AVC denials with the security team. Set only vendor-prescribed EDC kernel/cgroup and cluster settings (do not globally weaken them as a workaround).

@@ -13,11 +13,11 @@ BEGIN
     raise_application_error(-20001,'Connect as SYSDBA to CDB$ROOT first');
   END IF;
   SELECT COUNT(*) INTO n FROM v$database
-    WHERE name='INFACDB' AND cdb='YES' AND open_mode='READ WRITE';
-  IF n <> 1 THEN raise_application_error(-20002,'Expected open read-write INFACDB CDB'); END IF;
+    WHERE name='ORCL' AND cdb='YES' AND open_mode='READ WRITE';
+  IF n <> 1 THEN raise_application_error(-20002,'Expected open read-write ORCL CDB'); END IF;
   SELECT COUNT(*) INTO n FROM v$instance
-    WHERE version_full LIKE '21.%' AND status='OPEN';
-  IF n <> 1 THEN raise_application_error(-20003,'Expected an open Oracle 21c instance'); END IF;
+    WHERE version_full LIKE '21.%' AND status='OPEN' AND instance_name='orcl';
+  IF n <> 1 THEN raise_application_error(-20003,'Expected an open Oracle 21c instance named orcl'); END IF;
   SELECT COUNT(*) INTO n FROM v$pdbs
     WHERE name='INFAPDB' AND open_mode='READ WRITE';
   IF n <> 1 THEN raise_application_error(-20004,'Expected INFAPDB open read write'); END IF;

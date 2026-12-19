@@ -28,11 +28,12 @@ Select prerequisite check and then fresh install of licensed EDC/platform compon
 
 | Parameter | Value |
 |---|---|
+| Host | inf-pc-edc-02.pue.local (192.168.100.31) |
 | Install home | /opt/informatica/edc |
 | Domain/gateway node | Domain_EDC / Node_EDC01 |
 | Domain config user | INFA_EDC_DOMAIN |
 | DB secure TCPS port | 2484 (mandatory; trusted CA and hostname checks) |
-| DB host/service | cdp-tr-14.pue.local / INFAPDB |
+| DB host/service | inf-orc-ax.pue.local / INFAPDB |
 | Gateway / admin ports | 6005 / 8443 proposed on separate host |
 | Catalog paths | /data/informatica/edc/catalog, separate backup/staging |
 | Domain security | mandatory custom CA-signed domain TLS, Admin HTTPS and Oracle TCPS; protected encryption key |

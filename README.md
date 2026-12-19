@@ -4,7 +4,7 @@ End-to-end deployment and upgrade runbooks for Informatica PowerCenter, Enterpri
 
 **Baseline:** Informatica 10.5.6 (`informatica_1056_server_linux-x64.tar`). **Target:** 10.5.11 (`informatica_10511_server_linux-x64.tar`). See [media and staging](docs/upgrade-media.md). B2B Data Exchange and Data Transformation must use the separately certified release/plug-in combinations for each stage.
 
-> **PUE-only branch:** Oracle Linux 8.10 (x86-64, RHCK candidate) + Oracle Database 21c EE. Oracle publishes an OL8 RPM. Public Informatica 10.5.x announcements include Oracle 21c for the platform, PC repository, MRS and EDC deployment, but exact 10.5.6/10.5.11 PAM rows, B2B and Axon interoperability, kernel/client/RU and TLS support remain gates. Oracle 21c is an innovation release (Premier Support ends July 2027 per Oracle's October 2026 policy; no Extended Support). The public base RPM is old and unpatched; it is suitable only for a security-approved isolated functional lab if a current RU is unavailable. Do not treat this branch as a GStats production architecture or downgrade/reimage an active Cloudera node. The scripts are preparation/validation helpers, not unattended commercial installers. No proprietary media or credentials are included.
+> **PUE-only branch:** Oracle Linux 8.10 (x86-64, RHCK candidate) + Oracle Database 21c EE. Use the official Oracle 21c database-home ZIP image and Oracle Universal Installer (OUI), not a database-server RPM. Public Informatica 10.5.x announcements include Oracle 21c for the platform, PC repository, MRS and EDC deployment, but exact 10.5.6/10.5.11 PAM rows, B2B and Axon interoperability, kernel/client/RU and TLS support remain gates. Oracle 21c is an innovation release (Premier Support ends July 2027 per Oracle's October 2026 policy; no Extended Support). The public base ZIP image is 21.3 and lacks current security RUs; it is suitable only for a security-approved isolated functional lab if a current RU is unavailable. Do not treat this branch as a GStats production architecture or downgrade/reimage an active Cloudera node. The scripts are preparation/validation helpers, not unattended commercial installers. No proprietary media or credentials are included.
 
 ## Assigned environment
 
@@ -12,15 +12,17 @@ PUE test — pue.local. Three assigned servers; no customer infrastructure detai
 
 **TLS is mandatory from initial installation**, including domain communication, Oracle TCPS, Administrator, EDC, Axon, B2B/WSH where used and all external integrations. No default shared keys, HTTP-only endpoints, unverified certificates, or plaintext DB fallback.
 
-| Role | Primary assigned FQDN |
-|---|---|
-| PowerCenter / Data Engineering | cdp-tr-12.pue.local |
-| EDC | cdp-tr-13.pue.local |
-| Oracle 21c | cdp-tr-14.pue.local |
-| Axon | cdp-tr-14.pue.local |
-| B2B | cdp-tr-12.pue.local (proposed co-location; pending confirmation and PAM/capacity) |
+| Role | Primary assigned FQDN | IPv4 |
+|---|---|---|
+| PowerCenter / Data Engineering | inf-pc-edc-01.pue.local | 192.168.100.30 |
+| EDC | inf-pc-edc-02.pue.local | 192.168.100.31 |
+| Oracle 21c | inf-orc-ax.pue.local | 192.168.100.32 |
+| Axon | inf-orc-ax.pue.local | 192.168.100.32 |
+| B2B | inf-pc-edc-01.pue.local (proposed co-location; pending confirmation and PAM/capacity) | 192.168.100.30 |
 
-See [inventory](config/hosts.csv) and [TLS endpoint register](config/tls-endpoints.csv) for all nodes and [TLS implementation](docs/11-tls.md) **before** application installation.
+Preserved the previous role split on the renamed application machines: PC on 01, EDC on 02. If both machines must carry both products, confirm the separate-domain/HA and capacity design before changing roles. The new names and IPs supersede the previous CDP worker identities. Do not rename/reconfigure a live cluster node.
+
+See [inventory](config/hosts.csv), [hosts-file example](config/hosts.example) and [TLS endpoint register](config/tls-endpoints.csv) for all nodes and [TLS implementation](docs/11-tls.md) **before** application installation.
 
 ## Upgrade rehearsal branch
 
@@ -38,7 +40,7 @@ The previous OL9.9 hosts were active Cloudera workers. Do not perform an in-plac
 | 0a | [Three-host implementation constraints](docs/13-topology.md) | All |
 | 0b | [TLS and certificate preparation](docs/11-tls.md) | PKI / all |
 | 1 | [Oracle Linux prerequisites](docs/01-linux.md) | All |
-| 2 | [Oracle Database 21c installation](docs/02-oracle-21c.md) | Database |
+| 2 | [Oracle Database 21c ZIP / GUI installation](docs/02-oracle-21c.md) | Database |
 | 3 | [Repository schemas and Oracle clients](docs/03-repositories.md) | Database / clients |
 | 4 | [PowerCenter 10.5.6](docs/04-powercenter.md) | PC / Windows |
 | 5 | [EDC 10.5.6](docs/05-edc.md) | EDC |
@@ -57,7 +59,7 @@ Run the read-only preflight on each Linux host first:
 bash scripts/preflight.sh
 ```
 
-The hostnames in the inventory are assigned to this environment; IP ranges, proposed service ports and additional VIPs require confirmation. Run only the commands for the relevant host and user. Read each stage's stop/go criteria. Do not copy actual passwords, license keys, keystores, data, customer topology or proprietary installers into this public repository.
+The three hostnames and IPv4 addresses in the inventory are assigned. Subnet prefix/gateway/DNS servers, actual port assignments and any additional VIPs require confirmation. Run only the commands for the relevant host and user. Read each stage's stop/go criteria. Do not copy actual passwords, license keys, keystores, data, customer topology or proprietary installers into this public repository.
 
 ## Status
 

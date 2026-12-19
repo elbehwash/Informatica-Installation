@@ -2,13 +2,13 @@
 
 ## Assigned PUE test machines
 
-| FQDN | Role | Capacity |
-|---|---|---|
-| cdp-tr-12.pue.local | PowerCenter domain; candidate B2B co-location | Verify actual CPU/RAM/disk |
-| cdp-tr-13.pue.local | EDC domain/catalog candidate, standalone lab | Verify actual CPU/RAM/disk/cluster requirements |
-| cdp-tr-14.pue.local | Oracle Database 21c and Axon (separate service users/homes/data) | Verify combined memory/storage capacity |
+| FQDN | IPv4 | Role | Capacity |
+|---|---|---|---|
+| inf-pc-edc-01.pue.local | 192.168.100.30 | PowerCenter domain; candidate B2B co-location | Verify actual CPU/RAM/disk |
+| inf-pc-edc-02.pue.local | 192.168.100.31 | EDC domain/catalog candidate, standalone lab | Verify actual CPU/RAM/disk/cluster requirements |
+| inf-orc-ax.pue.local | 192.168.100.32 | Oracle Database 21c and Axon (separate service users/homes/data) | Verify combined memory/storage capacity |
 
-Target OS is Oracle Linux **8.10 x86-64** on all three test hosts. Prefer the Red Hat Compatible Kernel (RHCK, kernel 4.18 series) to align with the published earlier EDC OL8 RHCK-only announcement; exact current PAM still required. Check actual kernel and release after approved fresh provisioning. Existing hostnames must be preserved where approved; never clone duplicate hostnames/IPs. Prior OL9.9 machines served Cloudera: use new guests or approved decommission, backup/restore points and reinstall; never downgrade an active host in place. Do NOT automatically reset the hostname or install on an existing CDP/production node without verifying impact and approved capacity. No client FQDN, IPs, or B2B server assignment were supplied; B2B co-location on the PowerCenter host is a proposal, not a decision. Do not install B2B until approved. Prefer separate PowerCenter and EDC domains, single Oracle PDB with independent owners, standalone Axon test using its supported PostgreSQL. No HA in the lab. Read [three-host constraints](13-topology.md).
+Target OS is Oracle Linux **8.10 x86-64** on all three test hosts. Prefer the Red Hat Compatible Kernel (RHCK, kernel 4.18 series) to align with the published earlier EDC OL8 RHCK-only announcement; exact current PAM still required. Check actual kernel and release after approved fresh provisioning. Use the assigned new hostnames and IPv4 addresses on clean lab hosts; never clone duplicate hostnames/IPs or rename a live Cloudera host. Verify DNS A/PTR records and local hostname resolution. Prior OL9.9 machines served Cloudera: use new guests or approved decommission, backup/restore points and reinstall; never downgrade an active host in place. Do NOT automatically reset the hostname or install on an existing CDP/production node without verifying impact and approved capacity. The three server IPs are supplied; no administrator/Windows client IP or confirmed B2B server assignment was supplied; B2B co-location on the PowerCenter host is a proposal, not a decision. Do not install B2B until approved. Prefer separate PowerCenter and EDC domains, single Oracle PDB with independent owners, standalone Axon test using its supported PostgreSQL. No HA in the lab. Map node 01 to PC and node 02 to EDC as before; combined PC/EDC or HA deployments require separate design approval. Read [three-host constraints](13-topology.md).
 
 ## Network plan
 
@@ -40,13 +40,13 @@ These are planning values, not universal firewall defaults. Capture installed po
 | PC/EDC 10.5.6 → 10.5.11 | Direct hotfix path documented in target release; follow exact product and hotfix readme |
 | Axon | Exact 7.3.x release, OS, PostgreSQL configuration and compatibility with both EDC hotfixes pending |
 | Product lifecycle | Oracle 21c innovation release: Premier Support to July 2027, no Extended Support (October 2026 lifetime support chart). Confirm Oracle and Informatica entitlements/security fixes; separate 21c lab from GStats production database strategy. |
-| Oracle licensing | EE RPM selected; verify authorized use, PDB allowance, feature/backup entitlements. Public download does not grant unlimited use or access to security RUs. |
+| Oracle licensing | EE image/ZIP selected; verify authorized use, PDB allowance, feature/backup entitlements. Public download does not grant unlimited use or access to security RUs. |
 
 Download PAMs via [Informatica Network](https://network.informatica.com/community/informatica-network/product-availability-matrices). Save the dated documents and support case privately, not here. An authorized lab exception does not permit bypassing installer validation. Record approver/date before proceeding.
 
 ## Media checklist
 
-- Oracle Database 21c EE OL8 RPM `oracle-database-ee-21c-1.0-1.ol8.x86_64.rpm`, Oracle-signed OL8 `oracle-database-preinstall-21c` from approved yum channel, approved 21c RU and compatible OPatch if entitled. Base public RPM is 21.3; confirm actual installed version and apply entitled current RU per README before non-isolated use. Do not use old 19c patch IDs.
+- Oracle Database 21c EE x86-64 database-home ZIP `LINUX.X64_213000_db_home.zip`, Oracle-signed OL8 `oracle-database-preinstall-21c` from approved yum channel, approved 21c RU and compatible OPatch if entitled. Base public ZIP image is 21.3; confirm actual installed version and apply entitled current RU per README before non-isolated use. Do not use old 19c patch IDs.
 - Oracle client where OCI is required; correct bitness/RU (native PC server and Windows client may differ).
 - Informatica 10.5.6 full Linux and Windows media, EDC deployment media/bundles, valid product licenses.
 - Certified B2B Server, Server Plug-in, Client Plug-in, Data Transformation, optional Dashboard/Reports/MFT media.

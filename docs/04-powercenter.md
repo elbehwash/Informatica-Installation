@@ -32,13 +32,13 @@ Run i10Pi or the supplied pre-installation check, choosing Linux install/check a
 | License | Authorized PowerCenter key from vault-controlled location |
 | Domain | Create Domain_PC |
 | Node | Node_PC01, gateway node |
-| Host | cdp-tr-12.pue.local |
+| Host | inf-pc-edc-01.pue.local (192.168.100.30) |
 | Domain port | 6005 if available |
 | Administrator HTTPS | 8443 if available |
 | Auth | Native initial service/domain account; LDAP/Kerberos per approved authentication design (TLS mandatory regardless) |
 | Secure domain | Required: custom CA-signed domain JKS/PEM, HTTPS and TCPS |
 | Domain DB type | Oracle |
-| DB host / port / service | cdp-tr-14.pue.local / 2484 / INFAPDB (TCPS) |
+| DB host / port / service | inf-orc-ax.pue.local / 2484 / INFAPDB (TCPS) |
 | Domain schema | INFA_PC_DOMAIN |
 | Encryption key directory | Protected persistent location accessible per domain design |
 | Service port range | Record actual available range |
@@ -57,7 +57,7 @@ ss -lnt
 ps -ef | grep -E 'infaservice|java|pmserver' | grep -v grep
 ```
 
-Open Administrator at the URL shown by the installation summary. Example https://cdp-tr-12.pue.local:8443. Verify trusted TLS (curl with the enterprise CA), log in as the domain admin, verify domain/node alive, and install/assign the license if not created. Record node and domain logs.
+Open Administrator at the URL shown by the installation summary. Example https://inf-pc-edc-01.pue.local:8443. Verify trusted TLS (curl with the enterprise CA), log in as the domain admin, verify domain/node alive, and install/assign the license if not created. Record node and domain logs.
 
 ## 5. Create PowerCenter Repository Service
 

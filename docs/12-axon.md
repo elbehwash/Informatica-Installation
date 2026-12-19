@@ -2,7 +2,7 @@
 
 **Axon is a separate product with separate 7.x release numbering.** Candidate Axon 7.3.x, exact supported release must be confirmed against the 10.5.6 and 10.5.11 EDC PAM and OS. Axon uses a supported PostgreSQL repository (installer-managed/local or certified external arrangement), not an Oracle schema. Oracle is retained for Informatica domains, PC/MRS, and supported B2B repositories.
 
-Primary Axon host: **cdp-tr-14.pue.local**. Oracle 21c shares this machine. Use a different user, directories, filesystem capacity and resource allocation for Axon and its PostgreSQL services.
+Primary Axon host: **inf-orc-ax.pue.local (192.168.100.32)**. Oracle 21c shares this machine. Use a different user, directories, filesystem capacity and resource allocation for Axon and its PostgreSQL services.
 
 ## 1. Preinstallation gates
 
@@ -37,7 +37,7 @@ Choose Install Axon, console mode, fresh deployment. Run system prerequisite che
 
 | Setting | Approved/candidate value |
 |---|---|
-| Axon host | cdp-tr-14.pue.local |
+| Axon host | inf-orc-ax.pue.local |
 | Axon administrator OS user | axonadmin |
 | Installation directory | /opt/informatica/axon (empty) |
 | PostgreSQL data | /data/axon/postgres or installer-approved external PG path |
@@ -48,13 +48,13 @@ Choose Install Axon, console mode, fresh deployment. Run system prerequisite che
 | Web port | 9443 proposed, record installer summary |
 | External proxy/VIP | Only if approved; DNS SAN, HTTPS re-encryption, real URL |
 | Internal microservice ports | Check installer allocation and firewall; keep nonpublic |
-| EDC/server URL | https://cdp-tr-13.pue.local and actual EDC catalog API HTTPS port (not Admin port) |
+| EDC/server URL | https://inf-pc-edc-02.pue.local and actual EDC catalog API HTTPS port (not Admin port) |
 
 Choose HTTPS, not HTTP. Fill certificate paths, protected secret prompts and license parameters. If installer requests PostgreSQL root/admin/remote credentials, use supported deployment model with certified encryption settings, never Oracle credentials. Review summary. Start services using documented bundled startup/stop scripts and service management after successful install; do not run multiple instances on same host. Validate with `ss -lnt`, installer logs, process/service checks and trusted HTTPS.
 
 ```bash
-bash scripts/check-tls.sh cdp-tr-14.pue.local 9443 /secure/trust/ca-chain.pem
-curl --cacert /secure/trust/ca-chain.pem -IL https://cdp-tr-14.pue.local:9443/
+bash scripts/check-tls.sh inf-orc-ax.pue.local 9443 /secure/trust/ca-chain.pem
+curl --cacert /secure/trust/ca-chain.pem -IL https://inf-orc-ax.pue.local:9443/
 ```
 
 Use URL shown in installer. Sign in with authorized initial superadmin, immediately rotate initial credentials per guide; record vault reference, configure role groups and SSO/LDAP where supported. Check Admin Panel services healthy; verify PostgreSQL, broker, search and disk utilization. Do not publish default credential.
@@ -64,7 +64,7 @@ Use URL shown in installer. Sign in with authorized initial superadmin, immediat
 1. Complete EDC baseline setup and metadata scan. Confirm exact Axon and EDC versions are compatible.
 2. Establish trusted CA material in both apps' documented runtime truststores; verify HTTPS EDC Catalog/API endpoint from Axon host and Axon HTTPS from EDC host using check-tls.sh and applicable service client.
 3. Create a licensed EDC Axon resource/scanner (e.g. AXON_GOV), using Axon URL, authorized account, HTTPS validation and appropriate resource settings. Use names consistent with Axon settings.
-4. Log into Axon as Super Admin → Admin Panel → Customize & Configure → System Settings → Enterprise Data Catalog. Edit host `https://cdp-tr-13.pue.local` (or approved catalog VIP in production), actual catalog API port, service username/vault password, security namespace, AXON_GOV resource name. Save and test connection.
+4. Log into Axon as Super Admin → Admin Panel → Customize & Configure → System Settings → Enterprise Data Catalog. Edit host `https://inf-pc-edc-02.pue.local` (or approved catalog VIP in production), actual catalog API port, service username/vault password, security namespace, AXON_GOV resource name. Save and test connection.
 5. Follow exact release steps to synchronize/cache-refresh/restart where required; schedule for no active users. Do not blindly restart a production instance. Start with manual onboarding and confidence review, only enable automation after governance owner accepts tested results.
 6. Create sample Axon system/glossary and onboard one EDC technical asset; validate dataset/attribute association, lineage and access permissions. Record actual catalog/API ports. Integrate IDQ only when separately scoped.
 

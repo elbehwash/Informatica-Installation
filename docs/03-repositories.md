@@ -2,7 +2,7 @@
 
 ## 1. Schema isolation
 
-Oracle 21c requires the multitenant architecture. Recommended single PDB INFAPDB with separate users/tablespaces:
+Oracle 21c requires the multitenant architecture. This lab creates CDB ORCL (SID orcl) and a single PDB INFAPDB with separate users/tablespaces:
 
 | Owner | Tablespace | Initial / max | Use |
 |---|---|---|---|
@@ -42,11 +42,11 @@ The scripts require INFAPDB, Oracle Managed Files and the correct SYSDBA connect
 Validate the registered service is INFAPDB (fully qualified if appropriate). Each user connects to the PDB, not the root SID.
 
 ```text
-Host: cdp-tr-14.pue.local
+Host: inf-orc-ax.pue.local
 Port: 2484 (TCPS)
 Service: INFAPDB
 Informatica bundled secure JDBC (check exact release/driver):
-jdbc:Informatica:oracle://cdp-tr-14.pue.local:2484;ServiceName=INFAPDB;EncryptionMethod=SSL;HostNameInCertificate=cdp-tr-14.pue.local;ValidateServerCertificate=true
+jdbc:Informatica:oracle://inf-orc-ax.pue.local:2484;ServiceName=INFAPDB;EncryptionMethod=SSL;HostNameInCertificate=inf-orc-ax.pue.local;ValidateServerCertificate=true
 ```
 
 Use the secure database/custom JDBC option when required to enforce TCPS; never fall back to default TCP. Do not manually switch JDBC drivers. B2B older installers may label the field SID; do not enter a PDB as SID. Verify the selected B2B release supports PDB/service-name/custom JDBC URL and correct driver syntax, or stop and choose a certified database architecture. Use validated TCPS in both environments. Supply the secure DB truststore separately when requested; Oracle Thin drivers require their own TCPS descriptor/driver settings; do not paste an Informatica URL into an Oracle Thin field.
@@ -73,7 +73,7 @@ sudo cp config/tnsnames.ora.example /etc/oracle/network/admin/tnsnames.ora
 # Edit host/service names before using.
 export TNS_ADMIN=/etc/oracle/network/admin
 sqlplus -v
-nc -vz -w 3 cdp-tr-14.pue.local 2484
+nc -vz -w 3 inf-orc-ax.pue.local 2484
 sqlplus INFA_PC_REPO@INFAPDB
 ```
 

@@ -1,4 +1,4 @@
 # Merge after verifying the supported RU wallet layout and TLS parameters.
-WALLET_LOCATION=(SOURCE=(METHOD=FILE)(METHOD_DATA=(DIRECTORY=/opt/oracle/security/db-tls)))
+WALLET_LOCATION=(SOURCE=(METHOD=FILE)(METHOD_DATA=(DIRECTORY=/u01/app/oracle/security/db-tls)))
 SSL_CLIENT_AUTHENTICATION=FALSE
 SSL_VERSION=1.2

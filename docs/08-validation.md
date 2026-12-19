@@ -5,8 +5,8 @@ Use this checklist at 10.5.6 baseline and repeat at 10.5.11. Attach actual evide
 | ID | Test | Expected result |
 |---|---|---|
 | V01 | OS/kernel/PAM | Actual OL8.10 x86-64 and exact kernel (RHCK candidate), 21c RU/PDB/client/driver must be approved for both builds and each product |
-| V02 | DNS, NTP, disks, limits | Correct addresses, synchronized, headroom |
-| V03 | Oracle OPatch and SQL registry | Intended 21c RU, SUCCESS for applied SQL patches in root/PDB; base-only lab recorded as exception, not certified go-live |
+| V02 | DNS, NTP, disks, limits | All three assigned FQDNs resolve to .30/.31/.32 per inventory, local IPs match, time synchronized, headroom |
+| V03 | Oracle ZIP/OUI inventory, OPatch and SQL registry | Intended 21c RU, SUCCESS for applied SQL patches in root/PDB; base-only lab recorded as exception, not certified go-live |
 | V04 | Oracle service and users | Listener reachable, INFAPDB READ WRITE, each owner valid |
 | V05 | DB DDL smoke test | Create/insert/read/drop test object as each owner |
 | V06 | Domain services | Both gateway nodes/domains healthy, no repeated fatal errors |

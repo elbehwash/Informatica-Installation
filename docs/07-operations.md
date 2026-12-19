@@ -11,7 +11,7 @@
 ## 2. Automatic startup
 
 ### Oracle
-Single-instance standalone example; no Oracle Restart/Grid. Check /etc/oratab has `INFACDB:/opt/oracle/product/21c/dbhome_1:Y`. The 21c RPM home is read-only in configuration-path terms: source the Oracle profile from the database runbook, record actual `orabasehome`, and set the unit TNS_ADMIN to the actual directory. Review supplied systemd example and actual mount dependencies. Ensure a PDB saved state, proper listener, no duplicate vendor service or Grid wrapper and test the unit's return codes. As root:
+Single-instance standalone example; no Oracle Restart/Grid. After DBCA, inspect /etc/oratab and back it up. For the intended standalone dbstart/dbshut service, change only the existing orcl entry's final startup flag to Y (expected `orcl:/u01/app/oracle/product/21.0.0/dbhome_1:Y`). Do not append a duplicate entry. The 21c ZIP/OUI home is read-only in configuration-path terms: source the Oracle profile from the database runbook, record actual `orabasehome`, and set the unit TNS_ADMIN to the actual directory. Review supplied systemd example and actual mount dependencies. Ensure a PDB saved state, proper listener, no duplicate vendor service or Grid wrapper and test the unit's return codes. As root:
 ```bash
 install -m 0644 config/oracle-database.service.example /etc/systemd/system/oracle-database.service
 systemctl daemon-reload
@@ -39,15 +39,15 @@ Use supported Admin logs/CLI/API; alert on sustained resource use and failed job
 
 Ensure ARCHIVELOG enabled, an approved RPO/RTO, backup separate from data/FRA and sufficient disk capacity. The example backup path is staging; require a tested independent protected destination. Do not place unbounded backups on a shared root filesystem. As oracle:
 ```bash
-mkdir -p /opt/oracle/backup/logs
+mkdir -p /u01/app/oracle/backup/logs
 rman target /
 ```
 
 ```text
 CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
 CONFIGURE CONTROLFILE AUTOBACKUP ON;
-CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '/opt/oracle/backup/%F';
-CONFIGURE CHANNEL DEVICE TYPE DISK FORMAT '/opt/oracle/backup/%d_%T_%U.bkp';
+CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '/u01/app/oracle/backup/%F';
+CONFIGURE CHANNEL DEVICE TYPE DISK FORMAT '/u01/app/oracle/backup/%d_%T_%U.bkp';
 SHOW ALL;
 ```
 

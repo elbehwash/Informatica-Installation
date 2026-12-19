@@ -2,11 +2,11 @@
 set -euo pipefail
 umask 077
 [[ "$(id -un)" == oracle ]] || { echo 'Run as oracle after approved RMAN configuration.' >&2; exit 1; }
-export ORACLE_HOME="${ORACLE_HOME:-/opt/oracle/product/21c/dbhome_1}"
+export ORACLE_HOME="${ORACLE_HOME:-/u01/app/oracle/product/21.0.0/dbhome_1}"
 [[ -x "$ORACLE_HOME/bin/rman" ]] || { echo "Oracle 21c RMAN not found: $ORACLE_HOME" >&2; exit 1; }
-export ORACLE_SID="${ORACLE_SID:-INFACDB}"
+export ORACLE_SID="${ORACLE_SID:-orcl}"
 export PATH="$ORACLE_HOME/bin:$PATH"
-BACKUP_DIR="${BACKUP_DIR:-/opt/oracle/backup}"
+BACKUP_DIR="${BACKUP_DIR:-/u01/app/oracle/backup}"
 [[ "$BACKUP_DIR" == /* && "$BACKUP_DIR" =~ ^[A-Za-z0-9_/.-]+$ ]] || { echo 'Invalid backup directory' >&2; exit 2; }
 [[ -d "$BACKUP_DIR" && -w "$BACKUP_DIR" ]] || { echo "Backup destination unavailable: $BACKUP_DIR" >&2; exit 1; }
 mkdir -p "$BACKUP_DIR/logs"

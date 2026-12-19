@@ -2,21 +2,21 @@
 Description=Oracle 21c standalone database startup (lab example)
 After=network-online.target local-fs.target
 Wants=network-online.target
-RequiresMountsFor=/opt/oracle /opt/oracle/oradata /opt/oracle/fast_recovery_area
+RequiresMountsFor=/u01/app/oracle /u01/app/oracle/oradata /u01/app/oracle/fast_recovery_area
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
 User=oracle
 Group=oinstall
-Environment=ORACLE_BASE=/opt/oracle
-Environment=ORACLE_HOME=/opt/oracle/product/21c/dbhome_1
-Environment=ORACLE_SID=INFACDB
+Environment=ORACLE_BASE=/u01/app/oracle
+Environment=ORACLE_HOME=/u01/app/oracle/product/21.0.0/dbhome_1
+Environment=ORACLE_SID=orcl
 # Replace with actual orabasehome output + /network/admin before enabling.
-Environment=TNS_ADMIN=/opt/oracle/homes/OraDB21Home1/network/admin
-Environment=PATH=/opt/oracle/product/21c/dbhome_1/bin:/usr/bin:/usr/sbin:/bin:/sbin
-ExecStart=/opt/oracle/product/21c/dbhome_1/bin/dbstart /opt/oracle/product/21c/dbhome_1
-ExecStop=/opt/oracle/product/21c/dbhome_1/bin/dbshut /opt/oracle/product/21c/dbhome_1
+Environment=TNS_ADMIN=/u01/app/oracle/homes/OraDB21Home1/network/admin
+Environment=PATH=/u01/app/oracle/product/21.0.0/dbhome_1/bin:/usr/bin:/usr/sbin:/bin:/sbin
+ExecStart=/u01/app/oracle/product/21.0.0/dbhome_1/bin/dbstart /u01/app/oracle/product/21.0.0/dbhome_1
+ExecStop=/u01/app/oracle/product/21.0.0/dbhome_1/bin/dbshut /u01/app/oracle/product/21.0.0/dbhome_1
 TimeoutStartSec=900
 TimeoutStopSec=900
 LimitNOFILE=65536

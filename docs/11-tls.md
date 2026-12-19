@@ -6,15 +6,15 @@ Use TLS from the first installation in this environment. A TLS-enabled UI alone 
 
 | Certificate / trust material | DNS identity / endpoints | Format / notes |
 |---|---|---|
-| PowerCenter domain | cdp-tr-12.pue.local | Same custom domain identity across joined nodes per Informatica 10.5.6; separate Admin/WSH identity if required |
-| EDC domain | cdp-tr-13.pue.local | Same domain material on joined nodes, separate catalog HTTPS service certificates as applicable |
-| Oracle listener / DB | cdp-tr-14.pue.local | Oracle wallet; TCP 2484 proposed, TCPS exclusively for remote applications |
-| Axon web UI | cdp-tr-14.pue.local | CRT/PEM plus matching web server key; HTTPS 9443 proposed |
-| B2B web (if approved) and WSH integration | cdp-tr-12.pue.local, actual WSH host | B2B release-specific certificate store and endpoint; HTTPS port to be verified |
+| PowerCenter domain | inf-pc-edc-01.pue.local | Same custom domain identity across joined nodes per Informatica 10.5.6; separate Admin/WSH identity if required |
+| EDC domain | inf-pc-edc-02.pue.local | Same domain material on joined nodes, separate catalog HTTPS service certificates as applicable |
+| Oracle listener / DB | inf-orc-ax.pue.local | Oracle wallet; TCP 2484 proposed, TCPS exclusively for remote applications |
+| Axon web UI | inf-orc-ax.pue.local | CRT/PEM plus matching web server key; HTTPS 9443 proposed |
+| B2B web (if approved) and WSH integration | inf-pc-edc-01.pue.local, actual WSH host | B2B release-specific certificate store and endpoint; HTTPS port to be verified |
 | Client trust | CA root/intermediate for each peer, domain PEM/JKS | Distribute trust only, never private signing keys |
 | Axon PostgreSQL and EDC infrastructure | Installer-defined certified endpoints | Secure internal service transport and database TLS per exact product release |
 
-Include additional approved VIPs or proxy names in SAN only when requested by DNS/load-balancer owner; separate host certificates for endpoints that have separate keys. Use the PUE internal CA that can issue certificates for pue.local; never use production customer private keys. Ensure CA policy permits the required EKUs; certs used as both server/client must be appropriate. No wildcard/shared key across unrelated products.
+Include additional approved VIPs or proxy names in SAN only when requested by DNS/load-balancer owner; separate host certificates for endpoints that have separate keys. Use the PUE internal CA that can issue certificates for pue.local; never use production customer private keys. Ensure CA policy permits the required EKUs; certs used as both server/client must be appropriate. No wildcard/shared key across unrelated products. Issue new certificates for the new FQDNs; prior CDP certificates are not valid for these identities. Use the assigned IPv4 addresses for firewall routing, not TLS URLs; certificate SANs must include the FQDNs. Only include an IP SAN if IP-based TLS access is explicitly approved and needed.
 
 ## 2. Request certificates before installations
 
@@ -28,8 +28,8 @@ chmod 700 "$WORKDIR"
 cd "$WORKDIR"
 openssl genpkey -algorithm RSA -aes-256-cbc -pkeyopt rsa_keygen_bits:3072 -out domain.key
 openssl req -new -key domain.key -out domain.csr \
-  -subj "/CN=cdp-tr-12.pue.local" \
-  -addext "subjectAltName=DNS:cdp-tr-12.pue.local"
+  -subj "/CN=inf-pc-edc-01.pue.local" \
+  -addext "subjectAltName=DNS:inf-pc-edc-01.pue.local"
 openssl req -in domain.csr -noout -text
 ```
 
@@ -38,7 +38,7 @@ Submit only CSR to CA; securely receive leaf.crt, intermediate.crt and root.crt 
 ```bash
 openssl verify -CAfile root.crt -untrusted intermediate.crt leaf.crt
 openssl x509 -in leaf.crt -noout -subject -issuer -dates -ext subjectAltName
-openssl x509 -in leaf.crt -noout -checkhost cdp-tr-12.pue.local
+openssl x509 -in leaf.crt -noout -checkhost inf-pc-edc-01.pue.local
 # Compare leaf and private key public-key hashes (must match).
 openssl pkey -in domain.key -pubout | openssl sha256
 openssl x509 -in leaf.crt -pubkey -noout | openssl sha256
@@ -71,13 +71,13 @@ Verify exact PEM key encoding, JKS private-key entry password and alias with the
 
 ## 4. Oracle Database TCPS
 
-Execute on cdp-tr-14.pue.local as oracle, after Oracle installation, database creation and certificate request. Initial loopback listener on 127.0.0.1:1521 is for local provisioning/registration only; do not bind TCP to the network. Use actual 21c `orabasehome` output and source the profile to set TNS_ADMIN; back up files inside that directory, not old home/network/admin. Never expose 1521 for app traffic. Example static, single-instance configuration uses an Oracle 21c wallet; use the [21c TLS guide](https://docs.oracle.com/en/database/oracle/oracle-database/21/dbseg/configuring-secure-sockets-layer-authentication.html) and verify the exact RU's TLS parameters and wallet layout. The examples use SSL_* / WALLET_LOCATION as documented for 21c. Do not mix in later-version TLS_* parameters unless documented for the actual RU.
+Execute on inf-orc-ax.pue.local as oracle, after Oracle installation, database creation and certificate request. Initial loopback listener on 127.0.0.1:1521 is for local provisioning/registration only; do not bind TCP to the network. Use actual 21c `orabasehome` output and source the profile to set TNS_ADMIN; back up files inside that directory, not old home/network/admin. Never expose 1521 for app traffic. Example static, single-instance configuration uses an Oracle 21c wallet; use the [21c TLS guide](https://docs.oracle.com/en/database/oracle/oracle-database/21/dbseg/configuring-secure-sockets-layer-authentication.html) and verify the exact RU's TLS parameters and wallet layout. The examples use SSL_* / WALLET_LOCATION as documented for 21c. Do not mix in later-version TLS_* parameters unless documented for the actual RU.
 
 Create a PKCS#12 identity from the DB's own signed certificate/key/CA chain, then import to a **new** empty wallet directory. Check `orapki wallet help` / `orapki wallet import_pkcs12` for this RU. Enter wallet/PKCS12 passwords only at prompts. The Oracle auto-login wallet must be readable only by the database owner.
 
 ```bash
 umask 077
-export WALLET_DIR=/opt/oracle/security/db-tls
+export WALLET_DIR=/u01/app/oracle/security/db-tls
 mkdir -p "$WALLET_DIR"
 chmod 700 "$WALLET_DIR"
 orapki wallet create -wallet "$WALLET_DIR"
@@ -101,7 +101,7 @@ ss -lnt | grep 2484
 If wallet or address changes require restart, stop/start in approved window. Keep the sample local-only TCP endpoint for registration if needed. From CDB root use `ALTER SYSTEM SET LOCAL_LISTENER='(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))' SCOPE=BOTH;` only if it matches the actual listener; `ALTER SYSTEM REGISTER;` then check service registration and actual socket binding. Do not allow remote TCP. Validate INFAPDB registered; use local SYSDBA, check open PDB, then ALTER SYSTEM REGISTER. Test externally with approved CA:
 
 ```bash
-bash scripts/check-tls.sh cdp-tr-14.pue.local 2484 /secure/trust/ca-chain.pem
+bash scripts/check-tls.sh inf-orc-ax.pue.local 2484 /secure/trust/ca-chain.pem
 # OCI client with trust-only wallet and network config:
 export TNS_ADMIN=/etc/oracle/network/admin
 sqlplus INFA_PC_DOMAIN@INFAPDB
@@ -114,14 +114,14 @@ SELECT sys_context('USERENV','NETWORK_PROTOCOL') protocol,
        sys_context('USERENV','CON_NAME') pdb FROM dual;
 ```
 
-Expect tcps and INFAPDB. Test each owner. Confirm plaintext 1521 blocked remotely, and invalid CA/hostname rejected. Firewall rule for 2484 must use exact source CIDRs. Do not enable broad public listener access.
+Expect tcps and INFAPDB. Test each owner. Confirm plaintext 1521 blocked remotely, and invalid CA/hostname rejected. For the standalone PUE DB, restrict TCPS 2484 to 192.168.100.30/32 and 192.168.100.31/32, plus any separately approved client/admin source. Configure the actual active zone and verify 1521 is not exposed, following [Oracle installation](02-oracle-21c.md). Do not enable broad public listener access.
 
 ## 5. Informatica installer secure repositories
 
 In PC and EDC installers (first node and nodes joining), select **secure communication**, **custom certificates**, HTTPS Administrator with separate identity as required, and **secure domain repository**. Enter DB truststore path/password through supported installer prompts; use driver-specific Oracle connection string:
 
 ```text
-jdbc:Informatica:oracle://cdp-tr-14.pue.local:2484;ServiceName=INFAPDB;EncryptionMethod=SSL;HostNameInCertificate=cdp-tr-14.pue.local;ValidateServerCertificate=true
+jdbc:Informatica:oracle://inf-orc-ax.pue.local:2484;ServiceName=INFAPDB;EncryptionMethod=SSL;HostNameInCertificate=inf-orc-ax.pue.local;ValidateServerCertificate=true
 ```
 
 Verified against 10.5.11 security documentation; confirm identical properties with 10.5.6 shipped drivers and supported database truststore fields. Use for supported bundled JDBC driver only; thin JDBC needs documented Oracle TCPS descriptors. Secure the PC Repository Service and EDC Model Repository as well; configure native connections via TCPS TNS alias. Configure DIS/profiling, B2B repositories and connector trust according to exact drivers. If a release cannot validate TCPS and identity, stop; no plaintext fallback.
@@ -137,11 +137,11 @@ B2B: configure supported HTTPS/TLS in Operation Console/server and WSH URL, CA t
 ## 7. Positive and negative validation
 
 ```bash
-bash scripts/check-tls.sh cdp-tr-12.pue.local 8443 /secure/trust/ca-chain.pem
-bash scripts/check-tls.sh cdp-tr-13.pue.local 8443 /secure/trust/ca-chain.pem
-bash scripts/check-tls.sh cdp-tr-14.pue.local 9443 /secure/trust/ca-chain.pem
-curl --cacert /secure/trust/ca-chain.pem -IL https://cdp-tr-12.pue.local:8443/
-curl --cacert /secure/trust/ca-chain.pem -IL https://cdp-tr-14.pue.local:9443/
+bash scripts/check-tls.sh inf-pc-edc-01.pue.local 8443 /secure/trust/ca-chain.pem
+bash scripts/check-tls.sh inf-pc-edc-02.pue.local 8443 /secure/trust/ca-chain.pem
+bash scripts/check-tls.sh inf-orc-ax.pue.local 9443 /secure/trust/ca-chain.pem
+curl --cacert /secure/trust/ca-chain.pem -IL https://inf-pc-edc-01.pue.local:8443/
+curl --cacert /secure/trust/ca-chain.pem -IL https://inf-orc-ax.pue.local:9443/
 ```
 
 Use observed actual ports for EDC catalog, WSH, B2B and other web endpoints; don't mistake Admin port for catalog port. Check client trusts valid leaf and hostname, rejects wrong CA/expired/name mismatch, and requires TLS. Test Oracle TCPS SQL session, scanner, Axon onboarding, workflow and B2B partner event. Do not disable TLS to debug. After every upgrade and restart repeat tests. Track expiry and rotation schedule, backup keys/wallets and domain encryption keys securely, rotate with staged dual CA trust and recovery plan.

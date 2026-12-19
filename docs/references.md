@@ -5,8 +5,9 @@ Retrieve exact release PAMs and customer-entitled media before execution. Public
 ## Oracle
 - [21c Linux installation guide](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/)
 - [21c Oracle Linux 8 requirements and kernel](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/supported-oracle-linux-8-distributions-for-x86-64.html)
-- [21c official Linux x86-64 downloads (OL8 RPM and SHA-256)](https://www.oracle.com/database/technologies/oracle21c-linux-downloads.html)
-- [21c RPM installation procedure](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/running-rpm-packages-to-install-oracle-database.html)
+- [21c official Linux x86-64 downloads (database-home ZIP and SHA-256)](https://www.oracle.com/database/technologies/oracle21c-linux-downloads.html)
+- [21c image-based setup wizard and root scripts](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/running-oracle-universal-installer-to-install-oracle-database.html)
+- [21c OL8 prerequisite RPM and OS preparation](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/installing-oracle-linux-with-public-yum-repository-support.html)
 - [21c swap and server checklist](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/server-configuration-checklist-for-oracle-database-installation.html)
 - [21c read-only home path changes](https://docs.oracle.com/en/database/oracle/oracle-database/21/ladbi/file-path-directory-changes-read-only-oracle-home.html)
 - [21c Administrator's Guide / DBCA](https://docs.oracle.com/en/database/oracle/oracle-database/21/admin/)

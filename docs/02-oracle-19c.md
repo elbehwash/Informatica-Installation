@@ -34,9 +34,15 @@ Ensure /u01/app/oracle and parent directories permit the oracle user to write to
 
 ## 3. Oracle environment and image extraction (oracle user)
 
+Download the database image, compatible OPatch archive (MOS patch 6880880, release 19.0.0.0.0, Linux x86-64), selected database RU, and required one-offs via authorized Oracle download channels. The exact OPatch ZIP filename and downloaded directory can vary. Do not assume that patch 6880880 is already on the server: the base database image includes an older OPatch, not the latest patch ZIP.
+
+Oracle's [single-instance OL9 installation notes](https://docs.oracle.com/en/database/oracle/oracle-database/19/rnrdm/installing-oracle-database-19c-oracle-linux-9-and-red-hat-enterprise-linux-9.html) document 19.32 DBRU 39472050, one-offs 39932578, 39544247 and 39388682, and OPatch 12.2.0.1.52 or later. Confirm the actual RU, PAM, prerequisites, patch READMEs, support entitlement and checksums before running the installer; if selecting another RU use its own instructions.
+
+### 3a. Define environment and locate media
+
 ```bash
 su - oracle
-cat >> ~/.bash_profile <<'PROFILE'
+# Add these once to ~/.bash_profile, then source it.
 export ORACLE_BASE=/u01/app/oracle
 export ORACLE_HOME=$ORACLE_BASE/product/19c/dbhome_1
 export ORACLE_SID=INFACDB
@@ -44,43 +50,120 @@ export ORACLE_UNQNAME=INFACDB
 export TNS_ADMIN=$ORACLE_HOME/network/admin
 export PATH=$ORACLE_HOME/bin:$ORACLE_HOME/OPatch:$PATH
 umask 027
-PROFILE
-source ~/.bash_profile
-cd "$ORACLE_HOME"
-# The home must be empty.
-unzip -q /software/oracle/LINUX.X64_193000_db_home.zip
-mv OPatch /software/oracle/OPatch-original-19c
-unzip -q /software/oracle/p6880880_190000_Linux-x86-64.zip -d "$ORACLE_HOME"
-opatch version
-# Replace the actual filename with the approved DBRU archive.
-unzip /software/oracle/APPROVED_DBRU.zip -d /software/oracle/patches
+
+find /software/oracle -maxdepth 4 -type f \
+  \( -name LINUX.X64_193000_db_home.zip -o -iname 'p6880880*.zip' \) -ls
 ```
 
-Read RU and one-off README for minimum OPatch, conflicts and exact paths. Use Oracle's current *single-instance database* instructions; CV_ASSUME_DISTID must only be set when explicitly required for the chosen image/RU. Do not use it to override unsupported versions. Some client procedures require OL7; do not assume this is the server procedure.
+Set the variables below to the **actual readable files** printed by find (examples only):
+
+```bash
+export MEDIA_DIR=/software/oracle
+# If using the alternative /software/oracle/pue19c staging directory, set MEDIA_DIR accordingly.
+export DB_IMAGE="$MEDIA_DIR/LINUX.X64_193000_db_home.zip"
+export OPATCH_ZIP="$MEDIA_DIR/p6880880_190000_Linux-x86-64.zip"
+
+ls -lh "$DB_IMAGE" "$OPATCH_ZIP"
+sha256sum "$DB_IMAGE" "$OPATCH_ZIP"
+unzip -tq "$DB_IMAGE"
+unzip -tq "$OPATCH_ZIP"
+```
+
+Compare hashes to Oracle's approved download records. If `unzip` reports cannot find or open, do NOT move/delete OPatch or run the installer. Locate the correct absolute filename, or obtain patch 6880880 from [My Oracle Support](https://support.oracle.com/) and arrange a readable service-owned copy. If files are in root's home, transfer them to the approved staging directory as root with restrictive permissions and oracle ownership; do not weaken root directory permissions. No literal trailing backslash is needed on a single-line unzip command.
+
+### 3b. Extract the base image only once
+
+If the Oracle home is already extracted and `runInstaller` exists, skip the extraction. Never overwrite an existing or partially installed home.
+
+```bash
+(
+  set -e
+  test -r "$DB_IMAGE"
+  test -d "$ORACLE_HOME"
+  test -z "$(ls -A "$ORACLE_HOME")" || { echo "Home is not empty; inspect instead of re-extracting"; exit 1; }
+  unzip -q "$DB_IMAGE" -d "$ORACLE_HOME"
+  test -x "$ORACLE_HOME/runInstaller"
+)
+```
+
+### 3c. Replace OPatch only after verifying the downloaded archive
+
+If following an older version of this guide, check whether the bundled OPatch has already been moved to `/software/oracle/OPatch-original-19c`. Do not remove that backup and do not re-extract the entire database archive. Missing `$ORACLE_HOME/OPatch` is recoverable if the original was moved and the approved new ZIP is available. Inspect the current home first:
+
+```bash
+ls -ld "$ORACLE_HOME" "$ORACLE_HOME/OPatch" /software/oracle/OPatch-original-19c 2>/dev/null
+ls -lh "$OPATCH_ZIP"
+```
+
+Only for a fresh, not-yet-registered Oracle home. Read the selected OPatch README. The following stages and verifies the new OPatch directory before touching the old one, keeps the original in a unique backup, and stops on any failure. Keep backups until the installation succeeds.
+
+```bash
+(
+  set -e
+  test -x "$ORACLE_HOME/runInstaller"
+  test -f "$OPATCH_ZIP" && test -r "$OPATCH_ZIP"
+  unzip -tq "$OPATCH_ZIP"
+  OP_STAGE=$(mktemp -d "$ORACLE_BASE/.opatch-stage.XXXXXX")
+  unzip -q "$OPATCH_ZIP" -d "$OP_STAGE"
+  test -x "$OP_STAGE/OPatch/opatch"
+  if [ -e "$ORACLE_HOME/OPatch" ]; then
+    OP_BACKUP=$(mktemp -d "$ORACLE_BASE/opatch-backup.XXXXXX")
+    mv "$ORACLE_HOME/OPatch" "$OP_BACKUP/OPatch"
+    echo "Original OPatch retained at $OP_BACKUP/OPatch"
+  fi
+  mv "$OP_STAGE/OPatch" "$ORACLE_HOME/OPatch"
+  "$ORACLE_HOME/OPatch/opatch" version
+)
+```
+
+If replacement fails, stop and inspect the retained original backup (including the older guide's backup path) and staging directory. Do not delete either or continue the installer. Compare the displayed OPatch version with the selected RU README.
+
+### 3d. Extract the database RU and required one-offs
+
+Unzip the exact authorized patch archives into `$MEDIA_DIR/patches`, each in a new appropriate staging directory. Record the actual extracted patch paths and read all README files. Do not use a fabricated ZIP filename or substitute GI patches. `CV_ASSUME_DISTID` must only be used if explicitly required by the selected database installation instructions; never use it to bypass unsupported versions or failed prerequisites.
 
 ## 4. Software-only install
 
-Set variables to the real extracted DBRU path and licensed edition. If required include the exact comma-separated `-applyOneOffs` paths per the README. This is a silent Oracle OUI example; inspect the shipped response file. Do not force prerequisites.
+Stop if the Oracle home is incomplete, OPatch is missing/outdated, the RU/required one-offs are unavailable, OS/PAM compatibility is unconfirmed, or the host has insufficient approved resources. If co-locating with existing services, review capacity and system settings before installing prereqs, and complete any approved RAM/swap and scheduling changes. Do not start a database before adequate memory has been reserved.
+
+For the documented single-instance 19.32 example, set variables to the actual extracted paths, then verify directory existence:
 
 ```bash
-export RU_DIR=/software/oracle/patches/APPROVED_DBRU_ID
+export RU_DIR="$MEDIA_DIR/patches/39472050"
+export ONEOFF_1="$MEDIA_DIR/patches/39932578"
+export ONEOFF_2="$MEDIA_DIR/patches/39544247"
+export ONEOFF_3="$MEDIA_DIR/patches/39388682"
 export DB_EDITION=EE  # use SE2 only if appropriate and licensed
-test -d "$RU_DIR" || exit 1
-cd "$ORACLE_HOME"
-./runInstaller -silent -waitforcompletion -applyRU "$RU_DIR" \
-  -responseFile "$ORACLE_HOME/install/response/db_install.rsp" \
-  oracle.install.option=INSTALL_DB_SWONLY \
-  UNIX_GROUP_NAME=oinstall INVENTORY_LOCATION=/u01/app/oraInventory \
-  ORACLE_HOME="$ORACLE_HOME" ORACLE_BASE="$ORACLE_BASE" \
-  oracle.install.db.InstallEdition="$DB_EDITION" \
-  oracle.install.db.OSDBA_GROUP=dba oracle.install.db.OSOPER_GROUP=oper \
-  oracle.install.db.OSBACKUPDBA_GROUP=backupdba \
-  oracle.install.db.OSDGDBA_GROUP=dgdba oracle.install.db.OSKMDBA_GROUP=kmdba \
-  oracle.install.db.OSRACDBA_GROUP=racdba \
-  oracle.install.db.rootconfig.executeRootScript=false
+ls -ld "$RU_DIR" "$ONEOFF_1" "$ONEOFF_2" "$ONEOFF_3"
+"$ORACLE_HOME/OPatch/opatch" version
 ```
 
-Check OUI summary and inventory logs. Run the exact requested scripts as root:
+If the paths differ, replace them with the verified locations. Confirm the prerequisite checks have passed, the OS groups exist, and inspect the shipped response file first. The example is a software-only install for the documented RU and one-offs, not an unpatched base install.
+
+```bash
+(
+  set -e
+  for p in "$RU_DIR" "$ONEOFF_1" "$ONEOFF_2" "$ONEOFF_3"; do
+    test -d "$p"
+  done
+  test -x "$ORACLE_HOME/OPatch/opatch"
+  cd "$ORACLE_HOME"
+  ./runInstaller -silent -waitforcompletion -applyRU "$RU_DIR" \
+    -applyOneOffs "$ONEOFF_1,$ONEOFF_2,$ONEOFF_3" \
+    -responseFile "$ORACLE_HOME/install/response/db_install.rsp" \
+    oracle.install.option=INSTALL_DB_SWONLY \
+    UNIX_GROUP_NAME=oinstall INVENTORY_LOCATION=/u01/app/oraInventory \
+    ORACLE_HOME="$ORACLE_HOME" ORACLE_BASE="$ORACLE_BASE" \
+    oracle.install.db.InstallEdition="$DB_EDITION" \
+    oracle.install.db.OSDBA_GROUP=dba oracle.install.db.OSOPER_GROUP=oper \
+    oracle.install.db.OSBACKUPDBA_GROUP=backupdba \
+    oracle.install.db.OSDGDBA_GROUP=dgdba oracle.install.db.OSKMDBA_GROUP=kmdba \
+    oracle.install.db.OSRACDBA_GROUP=racdba \
+    oracle.install.db.rootconfig.executeRootScript=false
+)
+```
+
+Check OUI summary and inventory logs. Only run the exact requested scripts as root when prompted by the installer:
 
 ```bash
 /u01/app/oraInventory/orainstRoot.sh

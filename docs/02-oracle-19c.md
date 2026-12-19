@@ -10,7 +10,8 @@ Install on **cdp-tr-14.pue.local**. Oracle supports OL9 with specific minimum re
 cat /etc/oracle-release; uname -r; uname -m
 hostname -f; getent hosts "$(hostname -f)"
 free -h; swapon --show; df -hT
-dnf install -y oracle-database-preinstall-19c unzip chrony nmap-ncat
+dnf --assumeno install oracle-database-preinstall-19c unzip chrony nmap-ncat
+# After explicit approval of package/system changes, repeat without --assumeno.
 id oracle
 su - oracle -c 'ulimit -a'
 sysctl fs.aio-max-nr fs.file-max kernel.sem
@@ -24,13 +25,17 @@ Provision/mount /u01 (home), /u02 (data), /u03 (FRA), /u04 (backup staging), /so
 
 ```bash
 for p in /u01 /u02 /u03 /u04 /software; do findmnt -T "$p"; done
+# Explicitly create the Oracle base itself with its correct owner first.
+install -d -m 0750 -o oracle -g oinstall /u01/app/oracle
+install -d -m 0750 -o oracle -g oinstall /u01/app/oracle/product
+install -d -m 0750 -o oracle -g oinstall /u01/app/oracle/product/19c
 install -d -m 0750 -o oracle -g oinstall /u01/app/oracle/product/19c/dbhome_1
 install -d -m 0775 -o oracle -g oinstall /u01/app/oraInventory
 install -d -m 0750 -o oracle -g oinstall /u02/oradata /u03/fra /u04/backup
 install -d -m 0750 -o oracle -g oinstall /software/oracle/patches
 ```
 
-Ensure /u01/app/oracle and parent directories permit the oracle user to write to ORACLE_BASE. If manually created, adjust only the new Oracle directories' ownership. Copy trusted E-delivery/Oracle download media owned/readable by oracle: LINUX.X64_193000_db_home.zip, current OPatch (MOS patch 6880880 for 19c), selected DBRU plus required one-offs. Do not commit.
+**Check as root:** `namei -l /u01/app/oracle/product/19c/dbhome_1`. If the fresh dedicated Oracle base already exists and is root-owned, confirm it is not a symlink or unrelated installation, then use `chown oracle:oinstall /u01/app/oracle` and `chmod 0750 /u01/app/oracle`. Confirm `su - oracle -c 'test -w /u01/app/oracle && echo ORACLE_BASE_WRITABLE'`. A writable child home does not guarantee a writable base. Never fix a failed mktemp by running OPatch as root. Do not use recursive chmod/chown or mode 777. Use verified Oracle media with a trusted owner, readable by oracle but not world-writable. Copy trusted E-delivery/Oracle download media owned/readable by oracle: LINUX.X64_193000_db_home.zip, current OPatch (MOS patch 6880880 for 19c), selected DBRU plus required one-offs. Do not commit.
 
 ## 3. Oracle environment and image extraction (oracle user)
 
@@ -40,20 +45,38 @@ Oracle's [single-instance OL9 installation notes](https://docs.oracle.com/en/dat
 
 ### 3a. Define environment and locate media
 
+As root switch users using **only** this command:
+
 ```bash
 su - oracle
-# Add these once to ~/.bash_profile, then source it.
+```
+
+Wait for the oracle prompt. Run the next block as **oracle** to persist the variables across login sessions. Do not paste the entire root and oracle sequence together.
+
+```bash
+cat > "$HOME/.pue-oracle-env" <<'PROFILE'
 export ORACLE_BASE=/u01/app/oracle
 export ORACLE_HOME=$ORACLE_BASE/product/19c/dbhome_1
 export ORACLE_SID=INFACDB
 export ORACLE_UNQNAME=INFACDB
 export TNS_ADMIN=$ORACLE_HOME/network/admin
+export MEDIA_DIR=/software/oracle
 export PATH=$ORACLE_HOME/bin:$ORACLE_HOME/OPatch:$PATH
 umask 027
+PROFILE
+chmod 600 "$HOME/.pue-oracle-env"
+grep -qxF '. "$HOME/.pue-oracle-env"' "$HOME/.bash_profile" 2>/dev/null || \
+  printf '\n. "$HOME/.pue-oracle-env"\n' >> "$HOME/.bash_profile"
+source "$HOME/.pue-oracle-env"
+id -un
+printf 'ORACLE_BASE=%s\nORACLE_HOME=%s\nMEDIA_DIR=%s\n' "$ORACLE_BASE" "$ORACLE_HOME" "$MEDIA_DIR"
+test -w "$ORACLE_BASE" && echo ORACLE_BASE_WRITABLE
 
 find /software/oracle -maxdepth 4 -type f \
   \( -name LINUX.X64_193000_db_home.zip -o -iname 'p6880880*.zip' \) -ls
 ```
+
+If the staging location differs, edit MEDIA_DIR in the private profile. Exported shell variables are lost on logout and are not inherited across root/oracle login shells; source the profile when opening a new session. Do not run the software installer or OPatch as root.
 
 Set the variables below to the **actual readable files** printed by find (examples only):
 
@@ -69,7 +92,7 @@ unzip -tq "$DB_IMAGE"
 unzip -tq "$OPATCH_ZIP"
 ```
 
-Compare hashes to Oracle's approved download records. If `unzip` reports cannot find or open, do NOT move/delete OPatch or run the installer. Locate the correct absolute filename, or obtain patch 6880880 from [My Oracle Support](https://support.oracle.com/) and arrange a readable service-owned copy. If files are in root's home, transfer them to the approved staging directory as root with restrictive permissions and oracle ownership; do not weaken root directory permissions. No literal trailing backslash is needed on a single-line unzip command.
+Compare hashes to Oracle's approved download records. ZIP integrity does not establish OPatch version. Historical patch 6880880 ZIPs often have the same filename as current releases; inspect the README and `unzip -p "$OPATCH_ZIP" OPatch/version.txt` if present. Obtain a compatible current version (at least 12.2.0.1.52 for the documented 19.32 path) before replacing it. If `unzip` reports cannot find or open, do NOT move/delete OPatch or run the installer. Locate the correct absolute filename, or obtain patch 6880880 from [My Oracle Support](https://support.oracle.com/) and arrange a readable service-owned copy. If files are in root's home, transfer them to the approved staging directory as root with restrictive permissions and oracle ownership; do not weaken root directory permissions. No literal trailing backslash is needed on a single-line unzip command.
 
 ### 3b. Extract the base image only once
 
@@ -99,9 +122,12 @@ Only for a fresh, not-yet-registered Oracle home. Read the selected OPatch READM
 
 ```bash
 (
-  set -e
+  set -euo pipefail
+  [ "$(id -un)" = oracle ] || { echo "STOP: run as oracle, not root" >&2; exit 1; }
   test -x "$ORACLE_HOME/runInstaller"
-  test -f "$OPATCH_ZIP" && test -r "$OPATCH_ZIP"
+  test -w "$ORACLE_BASE" || { echo "STOP: Oracle base not writable; see Step 2" >&2; exit 1; }
+  test -f "$OPATCH_ZIP" || { echo "STOP: missing OPatch ZIP: $OPATCH_ZIP" >&2; exit 1; }
+  test -r "$OPATCH_ZIP"
   unzip -tq "$OPATCH_ZIP"
   OP_STAGE=$(mktemp -d "$ORACLE_BASE/.opatch-stage.XXXXXX")
   unzip -q "$OPATCH_ZIP" -d "$OP_STAGE"
@@ -116,11 +142,11 @@ Only for a fresh, not-yet-registered Oracle home. Read the selected OPatch READM
 )
 ```
 
-If replacement fails, stop and inspect the retained original backup (including the older guide's backup path) and staging directory. Do not delete either or continue the installer. Compare the displayed OPatch version with the selected RU README.
+If installed OPatch is below the selected RU minimum (e.g. 12.2.0.1.17 is too old for 19.32), stop and obtain the required version. If replacement fails, stop and inspect the retained original backup (including the older guide's backup path) and staging directory. Do not delete either or continue the installer. Compare the displayed OPatch version with the selected RU README.
 
 ### 3d. Extract the database RU and required one-offs
 
-Unzip the exact authorized patch archives into `$MEDIA_DIR/patches`, each in a new appropriate staging directory. Record the actual extracted patch paths and read all README files. Do not use a fabricated ZIP filename or substitute GI patches. `CV_ASSUME_DISTID` must only be used if explicitly required by the selected database installation instructions; never use it to bypass unsupported versions or failed prerequisites.
+Obtain the separate DBRU and one-off archives from MOS; they are not contained in the database image or OPatch ZIP. If MEDIA_DIR is empty, paths incorrectly point at /patches; re-source `$HOME/.pue-oracle-env`. Unzip the exact authorized patch archives into `$MEDIA_DIR/patches`, each in a new appropriate staging directory. Record the actual extracted patch paths and read all README files. Do not use a fabricated ZIP filename or substitute GI patches. `CV_ASSUME_DISTID` must only be used if explicitly required by the selected database installation instructions; never use it to bypass unsupported versions or failed prerequisites.
 
 ## 4. Software-only install
 
@@ -142,11 +168,17 @@ If the paths differ, replace them with the verified locations. Confirm the prere
 
 ```bash
 (
-  set -e
+  set -euo pipefail
+  [ "$(id -un)" = oracle ] || { echo "STOP: run as oracle" >&2; exit 1; }
   for p in "$RU_DIR" "$ONEOFF_1" "$ONEOFF_2" "$ONEOFF_3"; do
-    test -d "$p"
+    [ -d "$p" ] || { echo "STOP: missing extracted patch directory: $p" >&2; exit 1; }
   done
   test -x "$ORACLE_HOME/OPatch/opatch"
+  VERSION=$("$ORACLE_HOME/OPatch/opatch" version | awk '/OPatch Version:/ {print $3; exit}')
+  MINIMUM=12.2.0.1.52
+  [ -n "$VERSION" ] && [ "$(printf '%s\n' "$MINIMUM" "$VERSION" | sort -V | head -1)" = "$MINIMUM" ] || {
+    echo "STOP: OPatch $VERSION does not meet minimum $MINIMUM" >&2; exit 1;
+  }
   cd "$ORACLE_HOME"
   ./runInstaller -silent -waitforcompletion -applyRU "$RU_DIR" \
     -applyOneOffs "$ONEOFF_1,$ONEOFF_2,$ONEOFF_3" \
@@ -163,22 +195,29 @@ If the paths differ, replace them with the verified locations. Confirm the prere
 )
 ```
 
-Check OUI summary and inventory logs. Only run the exact requested scripts as root when prompted by the installer:
+**Mandatory checkpoint:** Missing patch directories cause the guard to exit before runInstaller starts; returning to the prompt is not a successful installation. Missing oraInst.loc, central inventory, or unconfigured binary/template paths are symptoms of an extracted but uninstalled home. Do not manually create inventory files, edit root.sh or chmod individual binaries to bypass OUI.
+
+Only after the OUI summary confirms success and instructs you to run root scripts, open a separate **root** shell. Execute the exact paths printed by OUI (examples below); do not execute these as oracle or after a skipped/failed installation:
 
 ```bash
 /u01/app/oraInventory/orainstRoot.sh
 /u01/app/oracle/product/19c/dbhome_1/root.sh
 ```
 
-As oracle:
+As oracle, after software installation and all requested root scripts succeed:
 
 ```bash
+source "$HOME/.pue-oracle-env"
 sqlplus -v
 opatch lspatches
 opatch lsinventory
 ```
 
+Confirm expected RU and one-offs. Stop if the inventory is not valid.
+
 ## 5. Create listener and database
+
+**Gate:** Only run NETCA/DBCA after successful OUI, root scripts, valid patch inventory, approved resource and storage budget, and swap prerequisites. Never run against an extracted, unregistered Oracle home.
 
 As oracle:
 

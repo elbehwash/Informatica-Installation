@@ -24,3 +24,14 @@ Retrieve exact release PAMs and customer-entitled media before execution. Public
 - [EDC catalog backup validation before hotfix](https://docs.informatica.com/data-catalog/enterprise-data-catalog/10-5-11/what-s-new-and-changed--10-5-11-/part-11--version-10-5-1---10-5-1-1/10-5-1-important-notices/informatica-installer/enterprise-data-catalog.html)
 
 **Reviewed:** 2026-12-19. Exact Informatica PAM attachments, B2B release combinations and licensed installer payloads were not available. No claim of production certification is made.
+
+## TLS and Axon sources
+- [Informatica 10.5.6 Security Guide](https://docs.informatica.com/content/dam/source/GUID-4/GUID-4B4BADBE-A550-4D38-A746-03239F2C140C/52/en/IN_1056_SecurityGuide_en.pdf)
+- [Secure Repository JDBC connection strings (10.5.11; verify 10.5.6 driver)](https://docs.informatica.com/data-quality-and-governance/informatica-data-quality/10-5-11/installation-for-powercenter-and-data-quality/part-2--before-you-install-the-services/record-information-for-installer-prompts/connection-string-to-a-secure-database.html)
+- [Oracle 19c TLS configuration](https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/about-configuring-tls-oracle-database.html)
+- [Oracle wallet orapki utility](https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/managing-oracle-wallets-orapki-utility.html)
+- [Axon HTTPS login (7.3.8 reference; confirm selected build)](https://docs.informatica.com/data-quality-and-governance/axon-data-governance/7-3-8/installation-guide/after-you-run-the-installer/log-in-to-axon.html)
+- [Axon PostgreSQL backup](https://docs.informatica.com/data-quality-and-governance/axon-data-governance/7-3-8/upgrade-guide/before-you-upgrade/back-up-database.html)
+- [Informatica Axon/EDC integration accelerator](https://success.informatica.com/learning-path/solution-accelerators/axon-edc-integration-and-axon-data-marketplace.html)
+
+Axon documents from different point releases are workflow guidance, not evidence of certified interoperability.

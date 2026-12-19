@@ -72,7 +72,7 @@ firewall-cmd --get-active-zones
 firewall-cmd --zone=public --permanent --add-rich-rule='rule family="ipv4" source address="192.0.2.0/24" port port="8443" protocol="tcp" accept'
 firewall-cmd --reload
 firewall-cmd --zone=public --list-all
-nc -vz -w 3 infa-db01.example.local 1521
+nc -vz -w 3 cdp-tr-14.pue.local 2484
 ```
 
 Do not enable a new firewall or reload remote-access rules until SSH access is protected. Keep SELinux enforcing and inspect AVC denials with the security team. Set only vendor-prescribed EDC kernel/cgroup and cluster settings (do not globally weaken them as a workaround).

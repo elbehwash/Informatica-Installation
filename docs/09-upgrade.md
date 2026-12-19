@@ -4,7 +4,7 @@ PowerCenter and EDC 10.5.x direct hotfix path to 10.5.11 is documented; B2B rele
 
 ## 1. Planning and readiness
 
-1. Compare source and target PAMs for actual OS/kernel, DB RU/PDB/clients, Windows, scanners, DT, B2B and optional connectors. Confirm support.
+1. Compare source and target PAMs for actual OS/kernel, DB RU/PDB/clients, Windows, scanners, DT, B2B, Axon/EDC interoperability and optional connectors. Confirm support.
 2. Acquire authorized hotfix packages for all server nodes and clients, EDC packages/agents plus certified DX upgrades and plug-ins. Record checksums.
 3. Read upgrade prechecks, changes, known issues, JVM/OpenSSL and connector behavior; ensure free disk for backup/temp and catalog backup.
 4. Verify V01–V19 at baseline; record performance, config, schedules, workflow and scan results, catalog counts and B2B event IDs. Inventory certificates, encryption keys, environment variables and custom extensions.
@@ -15,7 +15,7 @@ PowerCenter and EDC 10.5.x direct hotfix path to 10.5.11 is documented; B2B rele
 - Disable external B2B intake, drain or record in-flight transactions; pause B2B schedules.
 - Stop EDC scheduled scans and profiling; wait for running jobs to complete.
 - Pause PC schedules and allow workflows to finish or handle approved abort/retry. Obtain operator acknowledgment.
-- Take supported application-level exports/backups while required services are running. Stop DX, EDC and PC according to vendor dependencies, including cluster-managed services as required.
+- Pause Axon EDC synchronization and onboarding; capture Axon PostgreSQL/application backup. Take supported application-level exports/backups while required services are running. Stop DX, EDC and PC according to vendor dependencies, including cluster-managed services as required.
 - Run coordinated Oracle RMAN backup plus archivelogs, domain and application home/config backups, EDC catalog-specific backups, B2B document store and encryption/keystore backups. Capture consistent VM snapshots only once state is quiesced, and record Oracle recovery point. Verify readable off-host copy.
 - Go/no-go sign-off: no productive jobs, backups proven, rollback instructions agreed.
 
@@ -47,8 +47,12 @@ Repeat all validation checks, compare baseline counts and baseline performance, 
 
 ## 7. Rollback
 
-Trigger if mandatory tests fail, catalog/repository corruption, critical defects or rollback decision time reached. Suspend intake and workflows; capture diagnostics. Choose vendor-supported hotfix rollback only if target instructions support that exact combination and repository/catalog changes are reversible. Do not remove BACK_FROM_HF. EDC rollback requires valid catalog backup; follow version-specific restore instruction. If rollback cannot safely reverse metadata changes, restore consistent pre-change Oracle recovery point, platform binaries/configuration, domain keys, catalog backup plus B2B files and repository, and compatible 10.5.6 clients/plug-ins together. Do not restore app VM alone against upgraded repository. Restore only to approved destination with DBA and change approval; if post-upgrade transactions occurred reconcile with business owner. Bring up DB → PC → EDC → B2B, repeat validation, resume only upon sign-off.
+Trigger if mandatory tests fail, catalog/repository corruption, critical defects or rollback decision time reached. Suspend intake and workflows; capture diagnostics. Choose vendor-supported hotfix rollback only if target instructions support that exact combination and repository/catalog changes are reversible. Do not remove BACK_FROM_HF. EDC rollback requires valid catalog backup; follow version-specific restore instruction. If rollback cannot safely reverse metadata changes, restore consistent pre-change Oracle recovery point, platform binaries/configuration, domain keys, catalog backup plus B2B files and repository, and compatible 10.5.6 clients/plug-ins together. Do not restore app VM alone against upgraded repository. Restore only to approved destination with DBA and change approval; if post-upgrade transactions occurred reconcile with business owner. Bring up DB → PC → EDC → Axon → B2B, repeat validation, resume only upon sign-off.
 
 ## Upgrade evidence
 
 Record time, owner, node, before/after version, installer log, service state, validation results, incident/decision, rollback deadline, final disposition. Never commit logs with customer data.
+
+## Axon interoperability
+
+Axon has its own version and upgrade path, independent of platform 10.5.6 → 10.5.11. Obtain the exact compatibility matrix for both EDC versions; if necessary coordinate Axon upgrade in the same outage using its separately confirmed supported sequence. Revalidate HTTPS, EDC synchronization, scanner, glossary and onboarding; do not assume direct Axon upgrade or Oracle instead of PostgreSQL.

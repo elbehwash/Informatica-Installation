@@ -1,5 +1,7 @@
+# Oracle native client, TCPS only. Replace certificate DN with actual CA-issued DN.
 INFAPDB =
   (DESCRIPTION =
-    (ADDRESS = (PROTOCOL = TCP)(HOST = infa-db01.example.local)(PORT = 1521))
+    (ADDRESS = (PROTOCOL = TCPS)(HOST = cdp-tr-14.pue.local)(PORT = 2484))
     (CONNECT_DATA = (SERVER = DEDICATED)(SERVICE_NAME = INFAPDB))
+    (SECURITY = (SSL_SERVER_DN_MATCH = YES)(SSL_SERVER_CERT_DN = "CN=cdp-tr-14.pue.local"))
   )

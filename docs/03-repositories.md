@@ -24,7 +24,8 @@ From repo checkout on DB server, logged in as oracle:
 
 ```bash
 sqlplus / as sysdba @sql/create-repositories.sql
-# optional separate scripts, only if features are selected:
+# optional separate scripts, only if features are selected and B2B placement approved:
+sqlplus / as sysdba @sql/create-b2b-repo.sql
 sqlplus / as sysdba @sql/create-profile.sql
 sqlplus / as sysdba @sql/create-b2b-ods.sql
 sqlplus / as sysdba @sql/validate-repositories.sql
@@ -37,16 +38,14 @@ The scripts require INFAPDB, Oracle Managed Files and the correct SYSDBA connect
 Validate the registered service is INFAPDB (fully qualified if appropriate). Each user connects to the PDB, not the root SID.
 
 ```text
-Host: infa-db01.example.local
-Port: 1521 (lab)
+Host: cdp-tr-14.pue.local
+Port: 2484 (TCPS)
 Service: INFAPDB
-JDBC Thin (for software that explicitly expects Oracle Thin):
-jdbc:oracle:thin:@//infa-db01.example.local:1521/INFAPDB
-Informatica bundled JDBC custom string (when installer expects Informatica driver):
-jdbc:Informatica:oracle://infa-db01.example.local:1521;ServiceName=INFAPDB
+Informatica bundled secure JDBC (check exact release/driver):
+jdbc:Informatica:oracle://cdp-tr-14.pue.local:2484;ServiceName=INFAPDB;EncryptionMethod=SSL;HostNameInCertificate=cdp-tr-14.pue.local;ValidateServerCertificate=true
 ```
 
-Prefer installer host/port/service fields rather than manually switching JDBC drivers. B2B older installers may label the field SID; do not enter a PDB as SID. Verify the selected B2B release supports PDB/service-name/custom JDBC URL and correct driver syntax, or stop and choose a certified database architecture. Use TCPS per supported driver for production.
+Use the secure database/custom JDBC option when required to enforce TCPS; never fall back to default TCP. Do not manually switch JDBC drivers. B2B older installers may label the field SID; do not enter a PDB as SID. Verify the selected B2B release supports PDB/service-name/custom JDBC URL and correct driver syntax, or stop and choose a certified database architecture. Use validated TCPS in both environments. Supply the secure DB truststore separately when requested; Oracle Thin drivers require their own TCPS descriptor/driver settings; do not paste an Informatica URL into an Oracle Thin field.
 
 ## 4. Native Oracle client
 
@@ -57,10 +56,11 @@ Example (authorized Instant Client RPMs staged locally, if allowed):
 sudo dnf install ./oracle-instantclient19*-basic-*.rpm ./oracle-instantclient19*-sqlplus-*.rpm
 sudo install -d -m 0755 /etc/oracle/network/admin
 sudo cp config/tnsnames.ora.example /etc/oracle/network/admin/tnsnames.ora
+# Configure the client wallet/CA and sqlnet.ora according to the TLS guide first.
 # Edit host/service names before using.
 export TNS_ADMIN=/etc/oracle/network/admin
 sqlplus -v
-nc -vz -w 3 infa-db01.example.local 1521
+nc -vz -w 3 cdp-tr-14.pue.local 2484
 sqlplus INFA_PC_REPO@INFAPDB
 ```
 

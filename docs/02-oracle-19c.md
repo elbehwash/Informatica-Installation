@@ -1,6 +1,8 @@
 # 02 — Oracle Database 19c on Oracle Linux 9.9
 
-Install on **infa-db01**. Oracle supports OL9 with specific minimum releases/kernels; 19.19 is the initial supported RU for UEK7/RHCK, and current Oracle guidance recommends 19.32 or later. For UEK8 on OL9.6+, 19.32 and kernel >= 6.12.0-1.23.3.2.el9uek.x86_64 are required. Select an approved *database* RU, not a GI RU. Check Oracle release notes, MOS certification and Informatica repository/client PAM before proceeding. Do not install unpatched 19.3 on OL9.
+Install on **cdp-tr-14.pue.local**. Oracle supports OL9 with specific minimum releases/kernels; 19.19 is the initial supported RU for UEK7/RHCK, and current Oracle guidance recommends 19.32 or later. For UEK8 on OL9.6+, 19.32 and kernel >= 6.12.0-1.23.3.2.el9uek.x86_64 are required. Select an approved *database* RU, not a GI RU. Check Oracle release notes, MOS certification and Informatica repository/client PAM before proceeding. Do not install unpatched 19.3 on OL9.
+
+**Co-location gate:** Oracle and Axon run on the same designated host. Verify actual RAM/storage and reserve Axon/PostgreSQL resources before setting DBCA memory, FRA or data quotas. Do not run Oracle preinstallation RPM on application-only hosts.
 
 ## 1. Root OS setup
 
@@ -103,7 +105,7 @@ lsnrctl status
 dbca -help
 ```
 
-Using DBCA interactive graphical mode on a secure admin session or silent mode with a root/oracle-private response file derived from `$ORACLE_HOME/assistants/dbca/dbca.rsp`. Fill SYS/SYSTEM/PDB admin passwords via supported hidden prompt or private mode-0600 response file **outside Git**. Example flags for 32 GB host (password-related input belongs in that response file; use the flags documented by the actual DBCA build):
+Using DBCA interactive graphical mode on a secure admin session or silent mode with a root/oracle-private response file derived from `$ORACLE_HOME/assistants/dbca/dbca.rsp`. Fill SYS/SYSTEM/PDB admin passwords via supported hidden prompt or private mode-0600 response file **outside Git**. Example flags for Oracle memory allocation; Oracle and Axon share this server, so size both before setting it (password-related input belongs in that response file; use the flags documented by the actual DBCA build):
 
 ```bash
 umask 077
@@ -157,20 +159,24 @@ If already in ARCHIVELOG and restarted for parameter changes, use normal startup
 
 ```bash
 lsnrctl services
-ss -lnt | grep 1521
+ss -lnt | grep -E "1521|2484" # 2484 appears after TCPS configuration
 ```
 
-Restrict the DB port to approved app CIDRs in the active firewall zone (example addresses below are documentation-only):
+After configuring and validating TCPS as detailed below, restrict TCP/2484 to approved app CIDRs in active firewall zone (documentation-only example subnet):
 
 ```bash
 # root
 firewall-cmd --get-active-zones
-firewall-cmd --zone=public --permanent --add-rich-rule='rule family="ipv4" source address="192.0.2.0/24" port port="1521" protocol="tcp" accept'
+firewall-cmd --zone=public --permanent --add-rich-rule='rule family="ipv4" source address="192.0.2.0/24" port port="2484" protocol="tcp" accept'
 firewall-cmd --reload
 ```
 
-Production: configure Oracle TCPS or approved encrypted network connections with compatible JDBC/OCI drivers and certificate validation, then use the actual TCPS port in applications. TCP/1521 in this runbook is an isolated lab baseline. Avoid insecure certificate bypasses.
+Before installing applications, configure Oracle TCPS with validated JDBC/OCI drivers, trusted certificates and hostname verification. Follow the TLS runbook. TCPS/2484 is mandatory in this environment. Avoid insecure certificate bypasses.
 
-## 7. Startup and backup
+## 7. Enable TCPS before remote application access
+
+Follow [TLS implementation](11-tls.md#oracle-database-tcps). NETCA may initially create a local TCP listener on 1521; keep it local/restricted during database provisioning. Do not open plaintext TCP to any application host. Port 2484 only becomes available after wallet/listener configuration and service registration.
+
+## 8. Startup and backup
 
 See [operations](07-operations.md). Configure the example systemd wrapper only if not using Oracle Restart/Grid. Enable backups and test recovery before beginning application installations. Proceed to [repository setup](03-repositories.md).

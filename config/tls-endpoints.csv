@@ -1,0 +1,10 @@
+service,host,port,protocol,required
+PowerCenter administrator,cdp-tr-12.pue.local,8443,HTTPS,yes
+PowerCenter domain,cdp-tr-12.pue.local,6005,Informatica secure domain,yes
+EDC administrator,cdp-tr-13.pue.local,8443,HTTPS,yes
+EDC domain,cdp-tr-13.pue.local,6005,Informatica secure domain,yes
+EDC catalog API,cdp-tr-13.pue.local,TBD,HTTPS,yes
+Oracle,cdp-tr-14.pue.local,2484,TCPS,yes
+Axon web,cdp-tr-14.pue.local,9443,HTTPS,yes
+B2B candidate,cdp-tr-12.pue.local,18443,HTTPS,conditional
+WSH,cdp-tr-12.pue.local,TBD,HTTPS,conditional

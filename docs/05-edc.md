@@ -1,6 +1,6 @@
 # 05 — Enterprise Data Catalog 10.5.6
 
-EDC 10.5.x includes managed catalog infrastructure. Do not deploy generic Hadoop/Solr/MongoDB/Nomad packages or substitute their versions. The exact topology, preflight commands, component ports, SSH/sudo policy and OS/cgroup settings must be taken from the 10.5.6 EDC media/guide and EDC PAM. This runbook uses a separate EDC domain. A one-node lab topology is conditional on support; for multiple nodes plan separate Catalog Service and Informatica Cluster Service nodes.
+EDC 10.5.x includes managed catalog infrastructure. Do not deploy generic Hadoop/Solr/MongoDB/Nomad packages or substitute their versions. The exact topology, preflight commands, component ports, SSH/sudo policy and OS/cgroup settings must be taken from the 10.5.6 EDC media/guide and EDC PAM. This runbook uses a separate EDC domain. The assigned single EDC host is conditional on supported single-node topology and capacity; if the release requires more nodes, obtain additional machines.
 
 ## 1. Prepare and stage
 
@@ -29,10 +29,11 @@ Select prerequisite check and then fresh install of licensed EDC/platform compon
 | Install home | /opt/informatica/edc |
 | Domain/gateway node | Domain_EDC / Node_EDC01 |
 | Domain config user | INFA_EDC_DOMAIN |
-| DB host/service | infa-db01.example.local / INFAPDB |
+| DB secure TCPS port | 2484 (mandatory; trusted CA and hostname checks) |
+| DB host/service | cdp-tr-14.pue.local / INFAPDB |
 | Gateway / admin ports | 6005 / 8443 proposed on separate host |
 | Catalog paths | /data/informatica/edc/catalog, separate backup/staging |
-| Domain security | trusted TLS, protected encryption key |
+| Domain security | mandatory custom CA-signed domain TLS, Admin HTTPS and Oracle TCPS; protected encryption key |
 | License | EDC entitlements and scanner options |
 
 If multi-node, install/join additional nodes and prepare gateway and worker hosts using release-specific supported architecture, install identical binaries where required, configure permitted SSH and mount access, and validate network ports before creating services.
@@ -69,3 +70,7 @@ Actual required order of MRS/DIS vs cluster creation and detailed field names de
 - Verify scheduled scans, UI search, asset detail, lineage, access roles and catalog backup. Record scanner/agent versions for future hotfix.
 
 **Exit:** licensed catalog and cluster services stay healthy, Oracle and PowerCenter scans complete, lineage displayed, backup validated. Without exact EDC PAM and media-specific infrastructure instructions, production readiness is not confirmed.
+
+## TLS gate
+
+Complete [TLS implementation](11-tls.md) before first application installer. Choose secure domain and Administrator HTTPS, use custom JKS/PEM certificates and secure database connection (where applicable). All peer integrations must validate the CA and identity. Do not proceed if the selected build cannot use TCPS or peer TLS.

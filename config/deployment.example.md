@@ -2,24 +2,28 @@
 
 | Property | Example |
 |---|---|
-| DB host / service | infa-db01.example.local / INFAPDB |
+| Environment | PUE testing (pue.local) |
+| DB host / service | cdp-tr-14.pue.local / INFAPDB |
+| DB TCPS / certificate identity | 2484 proposed; verify SAN/DN with TLS guide |
 | DB CDB/SID | INFACDB |
 | Oracle Home | /u01/app/oracle/product/19c/dbhome_1 |
 | Oracle RU / kernel / PAM approval | TBD after verification |
-| PC host / node / domain | infa-pc01.example.local / Node_PC01 / Domain_PC |
+| PC host / node / domain | cdp-tr-12.pue.local / Node_PC01 / Domain_PC |
 | PC home | /opt/informatica/powercenter |
 | PC domain / repo owners | INFA_PC_DOMAIN / INFA_PC_REPO |
 | PC services | PCRS_PC, PCIS_PC, WSH_PC |
-| EDC host / node / domain | infa-edc01.example.local / Node_EDC01 / Domain_EDC |
+| EDC host / node / domain | cdp-tr-13.pue.local / Node_EDC01 / Domain_EDC |
 | EDC home | /opt/informatica/edc |
 | EDC domain / MRS / profile | INFA_EDC_DOMAIN / INFA_EDC_MRS / INFA_EDC_PROFILE |
 | EDC services | ICS_EDC, CS_EDC, MRS_EDC, DIS_EDC |
-| B2B host / home | infa-b2b01.example.local /opt/informatica/b2b |
+| B2B host / home | cdp-tr-12.pue.local (candidate only; not confirmed) / /opt/informatica/b2b |
 | B2B release and plug-ins | TBD for baseline and target |
 | B2B repo / optional ODS | INFA_B2B_REPO / INFA_B2B_ODS |
 | Media staging | /software/informatica/{10.5.6,10.5.11} |
 | Runtime data | /data/informatica |
-| Domain security | CA-signed TLS, native initial admin; enterprise LDAP when approved |
+| Axon host | cdp-tr-14.pue.local |
+| Axon home and DB | /opt/informatica/axon; supported PostgreSQL (not Oracle); port 9443 HTTPS proposed |
+| Domain security | Mandatory CA-signed TLS, custom domain JKS/PEM, Admin HTTPS, TCPS, verified HTTPS peer trust |
 | Gateway / admin HTTPS | 6005 / 8443 (proposed) |
 | B2B / EDC / WSH endpoints | Record installer-generated URL and ports |
 | Backup and recovery | RPO/RTO, backup site, retention, restore test, owners TBD |

@@ -30,18 +30,18 @@ Run i10Pi or the supplied pre-installation check, choosing Linux install/check a
 | License | Authorized PowerCenter key from vault-controlled location |
 | Domain | Create Domain_PC |
 | Node | Node_PC01, gateway node |
-| Host | infa-pc01.example.local |
+| Host | cdp-tr-12.pue.local |
 | Domain port | 6005 if available |
 | Administrator HTTPS | 8443 if available |
-| Auth | Native for initial lab admin; choose Kerberos at install when required by design |
-| Secure domain | Enable, CA-signed key/truststores in production |
+| Auth | Native initial service/domain account; LDAP/Kerberos per approved authentication design (TLS mandatory regardless) |
+| Secure domain | Required: custom CA-signed domain JKS/PEM, HTTPS and TCPS |
 | Domain DB type | Oracle |
-| DB host / port / service | infa-db01.example.local / 1521 / INFAPDB (lab) |
+| DB host / port / service | cdp-tr-14.pue.local / 2484 / INFAPDB (TCPS) |
 | Domain schema | INFA_PC_DOMAIN |
 | Encryption key directory | Protected persistent location accessible per domain design |
 | Service port range | Record actual available range |
 
-Test DB connection, select secure communication and keystore, set administrator password through installer, retain domain key and securely back it up. If offered to create application services during install, enter separate PC repository owner and service names as below, else create later. Record summary and log paths. Do not continue with failed installer state.
+Test secure TCPS DB connection, select secure communication and custom CA-signed keystore, set administrator password through installer, retain domain key and securely back it up. If offered to create application services during install, enter separate PC repository owner and service names as below, else create later. Record summary and log paths. Do not continue with failed installer state.
 
 ## 4. Start and validate
 
@@ -55,7 +55,7 @@ ss -lnt
 ps -ef | grep -E 'infaservice|java|pmserver' | grep -v grep
 ```
 
-Open Administrator at the URL shown by the installation summary. Example https://infa-pc01.example.local:8443. Verify trusted TLS (curl with the enterprise CA), log in as the domain admin, verify domain/node alive, and install/assign the license if not created. Record node and domain logs.
+Open Administrator at the URL shown by the installation summary. Example https://cdp-tr-12.pue.local:8443. Verify trusted TLS (curl with the enterprise CA), log in as the domain admin, verify domain/node alive, and install/assign the license if not created. Record node and domain logs.
 
 ## 5. Create PowerCenter Repository Service
 
@@ -88,3 +88,7 @@ Install exact 10.5.6 PowerCenter client on certified Windows. Run vendor setup, 
 After proving one node and PAM/license, install the identical build on the second PC host; select Join existing domain, enter existing domain/gateway endpoint, credentials, unique Node_PC02, approved security key/trust material, service ports. Configure failover/grid only if licensed; validate shared storage and node failover. Do not introduce mixed versions except within documented hotfix workflow.
 
 **Exit:** normal repository, Integration Service, WSH, Windows client and deterministic test workflow all healthy. Save test evidence and configuration without secrets.
+
+## TLS gate
+
+Complete [TLS implementation](11-tls.md) before first application installer. Choose secure domain and Administrator HTTPS, use custom JKS/PEM certificates and secure database connection (where applicable). All peer integrations must validate the CA and identity. Do not proceed if the selected build cannot use TCPS or peer TLS.

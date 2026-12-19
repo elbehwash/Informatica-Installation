@@ -24,6 +24,8 @@ Use this checklist at 10.5.6 baseline and repeat at 10.5.11. Attach actual evide
 | V18 | Backup | RMAN and app backups validated; isolated restore tested |
 | V19 | Performance | Baseline workload latency, throughput and scan duration recorded |
 | V20 | Upgrade rollback drill | Restored aligned baseline; smoke tests pass |
+| V22 | Axon | HTTPS and PostgreSQL healthy, governance test, EDC discovery and approved onboarding |
+| V23 | TLS enforcement | TCPS authenticated, certificate SAN/chain valid, negative tests reject untrusted/expired peer and plaintext access |
 | V21 | Operations handover | Monitoring, alert routing, support entitlement and runbook signed |
 
 On Linux `bash scripts/preflight.sh` captures diagnostics. `bash scripts/check-tcp.sh HOST PORT` performs a non-invasive connection test. On Oracle server `sqlplus / as sysdba @sql/validate-repositories.sql` reports DB schema status. Do not conflate port listening with application health.

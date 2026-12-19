@@ -3,7 +3,7 @@
 ## 1. Security hardening
 
 - Run Oracle (oracle) and Informatica (informatica) under separate non-root service accounts. Protect installation homes, SQL credentials, document stores and domain encryption key directory with minimum permissions. Do not store secrets in Git, terminal history, process args or shared logs.
-- Enable domain TLS and Administrator HTTPS with organization-trusted certificates, correct SANs and certificate chain. Configure secure B2B/EDC endpoints, WSH, database (TCPS or approved encrypted connectivity) and clients according to product-specific guide. Test without curl -k or trust-all.
+- Require domain TLS and Administrator HTTPS with organization-trusted certificates, correct SANs and certificate chain. Configure secure B2B/EDC endpoints, WSH, database (TCPS or approved encrypted connectivity) and clients according to product-specific guide. Test without curl -k or trust-all.
 - Restrict network source CIDRs to app/admin/partner endpoints; don't publish Oracle DB, internal EDC services or domain gateway publicly. Maintain actual port inventory; keep SELinux and firewalld enabled.
 - Configure LDAP/AD group mapping and TLS where required, separate admin/operator/developer/reader/partner accounts, restrict test data and audit access, change default credentials, lock unused accounts. Kerberos requires a design and the documented domain creation/conversion procedure, not ad hoc switching.
 - Back up truststores and encryption keys securely, test renewal and expiry. Configure server/log time synchronization, patch workflow, and review vendor security advisories.
@@ -21,7 +21,7 @@ systemctl enable oracle-database.service
 During approved test window, stop Oracle using normal shutdown before testing startup; check listener, database open and INFAPDB saved state. Do not use custom wrapper if Oracle Restart/Grid manages DB. Oneshot status is not proof of database health.
 
 ### Informatica
-Prefer supported vendor service-registration method. For single-host lab, review `config/informatica-domain.service.example`, replace INFA_HOME path (unit is for PC; EDC service needs separate unit on its host), verify user, environment, mounted paths and dependencies. Enable only after confirming vendor scripts' return codes, startup wait, and graceful shutdown. Never use both vendor wrapper and custom service for same domain. B2B DX startup/stop commands vary by release; use bundled documented scripts, create wrapper only after testing. Start DB → PC domain/repo/IS/WSH → EDC domain/catalog → B2B; stop intake/workloads first then reverse dependency order. For EDC, follow managed cluster shutdown order; do not kill catalog processes or delete persistent directories.
+Prefer supported vendor service-registration method. For single-host lab, review `config/informatica-domain.service.example`, replace INFA_HOME path (unit is for PC; EDC service needs separate unit on its host), verify user, environment, mounted paths and dependencies. Enable only after confirming vendor scripts' return codes, startup wait, and graceful shutdown. Never use both vendor wrapper and custom service for same domain. B2B DX startup/stop commands vary by release; use bundled documented scripts, create wrapper only after testing. Start Oracle TCPS and Axon PostgreSQL → PC domain/repo/IS/WSH → EDC domain/catalog → Axon → B2B; stop intake/workloads first then reverse dependency order. For EDC, follow managed cluster shutdown order; do not kill catalog processes or delete persistent directories.
 
 ## 3. Monitoring
 
@@ -62,6 +62,9 @@ Review `scripts/oracle-backup.sh`, deploy under /home/oracle/scripts (do not cop
 | PC runtime | parameter files, lookup cache if required, shared files, scripts, custom transformations and connectors |
 | EDC | exact version supported catalog backup/restore mechanism, MRS/domain/profiling DB, catalog config/resources/scanner agents, cluster config and backup artifact |
 | B2B | DX repository/ODS Oracle, document store and partner config/certs, DT/plug-ins, config, schedules and unprocessed events |
+| Axon | Supported PostgreSQL backup, files, config, encryption material, EDC integration settings; test restore |
 | Host | OS config, mount configuration, install media and trusted checksums, application binary backup as permitted |
 
 Use application-consistent coordinated recovery point (quiesce jobs/scans/partners, finish in-flight events or record replay plan). Retain independently of host snapshots. Verify all backups readable, encryption keys recoverable, and perform isolated recovery before change approval.
+
+TLS certificate rotation: follow [TLS implementation](11-tls.md); validate identities after renewal and after every hotfix. Never disable verification to restore service.

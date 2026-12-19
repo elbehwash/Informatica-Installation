@@ -19,3 +19,11 @@ secrets/
 media/
 backups/
 config/deployment.local.md
+*.crt
+*.csr
+*.cer
+*.pfx
+*.p7b
+*.sqlnet.local
+*.ora.local
+*.private.*

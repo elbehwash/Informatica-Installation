@@ -1,0 +1,4 @@
+# Set TNS_ADMIN and configure trust-only Oracle wallet; no server private key here.
+WALLET_LOCATION=(SOURCE=(METHOD=FILE)(METHOD_DATA=(DIRECTORY=/etc/oracle/network/admin/trust-wallet)))
+SSL_SERVER_DN_MATCH=YES
+SSL_VERSION=1.2

@@ -1,0 +1,43 @@
+# 08 — Installation and regression acceptance
+
+Use this checklist at 10.5.6 baseline and repeat at 10.5.11. Attach actual evidence in private change record. All items are pending until executed.
+
+| ID | Test | Expected result |
+|---|---|---|
+| V01 | OS/kernel/PAM | Approved for each actual product and driver |
+| V02 | DNS, NTP, disks, limits | Correct addresses, synchronized, headroom |
+| V03 | Oracle OPatch and SQL registry | Intended RU, SUCCESS in root and PDB |
+| V04 | Oracle service and users | Listener reachable, INFAPDB READ WRITE, each owner valid |
+| V05 | DB DDL smoke test | Create/insert/read/drop test object as each owner |
+| V06 | Domain services | Both gateway nodes/domains healthy, no repeated fatal errors |
+| V07 | PC repository and IS | Enabled, normal mode, correct code pages |
+| V08 | WSH and Windows clients | Actually accessible and correct build |
+| V09 | PC workflow | Known source row count, deterministic target row count/checksum and no unexpected rejects |
+| V10 | EDC cluster and Catalog Service | Managed services healthy, UI search works |
+| V11 | Oracle scan | Expected metadata objects and field names |
+| V12 | PowerCenter scan | Known mapping and source/target lineage correct |
+| V13 | Profiling if licensed | Test profile and statistics appear |
+| V14 | DX interoperability | Actual approved server, DT and plug-in versions |
+| V15 | DX valid and invalid test | Correlated event/workflow, expected result, rejects quarantined, replay safe |
+| V16 | TLS/auth | Trusted chain, expected role access, no unwanted public access |
+| V17 | Restart | Ordered clean reboot/stop/start and applications recover |
+| V18 | Backup | RMAN and app backups validated; isolated restore tested |
+| V19 | Performance | Baseline workload latency, throughput and scan duration recorded |
+| V20 | Upgrade rollback drill | Restored aligned baseline; smoke tests pass |
+| V21 | Operations handover | Monitoring, alert routing, support entitlement and runbook signed |
+
+On Linux `bash scripts/preflight.sh` captures diagnostics. `bash scripts/check-tcp.sh HOST PORT` performs a non-invasive connection test. On Oracle server `sqlplus / as sysdba @sql/validate-repositories.sql` reports DB schema status. Do not conflate port listening with application health.
+
+## Evidence template
+
+| Field | Value |
+|---|---|
+| Test ID / stage | |
+| Tester / timestamp / change | |
+| Exact version and environment | |
+| Expected vs actual | |
+| Status (pass/fail/blocked) | |
+| Sanitized evidence path | |
+| Defect / owner / retest | |
+
+Production go-live requires all mandatory items passed or explicit customer risk approval with no unsupported vendor configuration.

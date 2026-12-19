@@ -1,0 +1,67 @@
+# 07 — Security, startup, monitoring and backup
+
+## 1. Security hardening
+
+- Run Oracle (oracle) and Informatica (informatica) under separate non-root service accounts. Protect installation homes, SQL credentials, document stores and domain encryption key directory with minimum permissions. Do not store secrets in Git, terminal history, process args or shared logs.
+- Enable domain TLS and Administrator HTTPS with organization-trusted certificates, correct SANs and certificate chain. Configure secure B2B/EDC endpoints, WSH, database (TCPS or approved encrypted connectivity) and clients according to product-specific guide. Test without curl -k or trust-all.
+- Restrict network source CIDRs to app/admin/partner endpoints; don't publish Oracle DB, internal EDC services or domain gateway publicly. Maintain actual port inventory; keep SELinux and firewalld enabled.
+- Configure LDAP/AD group mapping and TLS where required, separate admin/operator/developer/reader/partner accounts, restrict test data and audit access, change default credentials, lock unused accounts. Kerberos requires a design and the documented domain creation/conversion procedure, not ad hoc switching.
+- Back up truststores and encryption keys securely, test renewal and expiry. Configure server/log time synchronization, patch workflow, and review vendor security advisories.
+
+## 2. Automatic startup
+
+### Oracle
+Single-instance standalone example; no Oracle Restart/Grid. Check /etc/oratab has `INFACDB:/u01/app/oracle/product/19c/dbhome_1:Y`. Review supplied systemd example and actual mount dependencies. As root:
+```bash
+install -m 0644 config/oracle-database.service.example /etc/systemd/system/oracle-database.service
+systemctl daemon-reload
+systemctl enable oracle-database.service
+```
+
+During approved test window, stop Oracle using normal shutdown before testing startup; check listener, database open and INFAPDB saved state. Do not use custom wrapper if Oracle Restart/Grid manages DB. Oneshot status is not proof of database health.
+
+### Informatica
+Prefer supported vendor service-registration method. For single-host lab, review `config/informatica-domain.service.example`, replace INFA_HOME path (unit is for PC; EDC service needs separate unit on its host), verify user, environment, mounted paths and dependencies. Enable only after confirming vendor scripts' return codes, startup wait, and graceful shutdown. Never use both vendor wrapper and custom service for same domain. B2B DX startup/stop commands vary by release; use bundled documented scripts, create wrapper only after testing. Start DB → PC domain/repo/IS/WSH → EDC domain/catalog → B2B; stop intake/workloads first then reverse dependency order. For EDC, follow managed cluster shutdown order; do not kill catalog processes or delete persistent directories.
+
+## 3. Monitoring
+
+Monitor Oracle listener/instance, PDB mode, sessions, wait events, tablespaces, FRA, archived logs, backups, alert log and patch status. Monitor PC gateway, node, repository/IS/WSH status; workflow success, latency, queue, failures, process/disk utilization. Monitor EDC cluster, catalog search, scan status/queue, catalog/data/index capacity, B2B server, event queue, retry/dead letters, document storage, WSH errors, partner throughput and certificates.
+
+```bash
+df -hT; df -i; free -h
+ss -lnt
+journalctl --since '1 hour ago' -p warning
+```
+
+Use supported Admin logs/CLI/API; alert on sustained resource use and failed jobs. Do not expose monitoring to public.
+
+## 4. Oracle backup
+
+Ensure ARCHIVELOG enabled and approved RPO/RTO. As oracle:
+```bash
+mkdir -p /u04/backup/logs
+rman target /
+```
+
+```text
+CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO '/u04/backup/%F';
+CONFIGURE CHANNEL DEVICE TYPE DISK FORMAT '/u04/backup/%d_%T_%U.bkp';
+SHOW ALL;
+```
+
+Review `scripts/oracle-backup.sh`, deploy under /home/oracle/scripts (do not copy proprietary media), execute as oracle, review log and schedule via approved scheduler. Plan archive deletion separately according to restore/data guard/retention constraints; script does not delete backups or archivelogs. Monitor FRA and transfer backups to encrypted independent storage, including wallet and controlfile/SPFILE as applicable. Verify backup using RMAN restore validate and use a separate isolated recovery server for documented actual restore drills. Never test restore against live repositories.
+
+## 5. Informatica backup register
+
+| Component | Backup before upgrade / regularly |
+|---|---|
+| PC domain | supported domain configuration backup (infacmd isp BackupDomain after checking help and version), db backup, encryption key, node/site config, licenses/truststores |
+| PC repo | supported Repository Service backup/export, Oracle consistent backup, workflow and mapping exports |
+| PC runtime | parameter files, lookup cache if required, shared files, scripts, custom transformations and connectors |
+| EDC | exact version supported catalog backup/restore mechanism, MRS/domain/profiling DB, catalog config/resources/scanner agents, cluster config and backup artifact |
+| B2B | DX repository/ODS Oracle, document store and partner config/certs, DT/plug-ins, config, schedules and unprocessed events |
+| Host | OS config, mount configuration, install media and trusted checksums, application binary backup as permitted |
+
+Use application-consistent coordinated recovery point (quiesce jobs/scans/partners, finish in-flight events or record replay plan). Retain independently of host snapshots. Verify all backups readable, encryption keys recoverable, and perform isolated recovery before change approval.

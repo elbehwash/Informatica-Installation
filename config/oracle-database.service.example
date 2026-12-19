@@ -1,0 +1,24 @@
+[Unit]
+Description=Oracle standalone database startup (lab example)
+After=network-online.target local-fs.target
+Wants=network-online.target
+RequiresMountsFor=/u01 /u02 /u03
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=oracle
+Group=oinstall
+Environment=ORACLE_BASE=/u01/app/oracle
+Environment=ORACLE_HOME=/u01/app/oracle/product/19c/dbhome_1
+Environment=ORACLE_SID=INFACDB
+Environment=PATH=/u01/app/oracle/product/19c/dbhome_1/bin:/usr/bin:/bin
+ExecStart=/u01/app/oracle/product/19c/dbhome_1/bin/dbstart /u01/app/oracle/product/19c/dbhome_1
+ExecStop=/u01/app/oracle/product/19c/dbhome_1/bin/dbshut /u01/app/oracle/product/19c/dbhome_1
+TimeoutStartSec=900
+TimeoutStopSec=900
+LimitNOFILE=65536
+LimitNPROC=16384
+
+[Install]
+WantedBy=multi-user.target

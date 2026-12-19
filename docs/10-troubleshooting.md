@@ -1,0 +1,22 @@
+# 10 — Troubleshooting
+
+| Symptom | Checks / remedy |
+|---|---|
+| Installer OS unsupported | Check /etc/os-release, uname -r, PAM and exact installer build. Move application to certified OS or get vendor-approved fix. Never fake OS or force prerequisite checks. |
+| Native library missing | Inspect vendor dependency list, `ldconfig -p`, `ldd` only for trusted executable; install signed compatible package or supported client. No ABI symlinks. |
+| Oracle installer prerequisite | Check preinstall RPM, kernel minimum, OPatch, correct DBRU/one-off paths and OUI log; resolve actual error. |
+| ORA-12514 | lsnrctl services, PDB open, actual registered service name and TNS. Use service not CDB SID. |
+| ORA-01017 / ORA-28000 | Verify schema in INFAPDB, vault secret/account state/profile and appropriate lockout remediation; never log password. |
+| ORA-01031 / ORA-01950 | Review direct documented object privileges and quota; grant only exact needed privileges. |
+| Repository creation fails | Check empty schema, owner/default/temp tablespaces, Oracle NLS and privileges; do not drop existing content. |
+| Domain unavailable | Check process, hostname, port/firewall, DB connection, secure key and certificates, node/domain logs. |
+| PC session Oracle errors | Check service process TNS_ADMIN, OCI bitness, ORACLE_HOME and driver certification, source/target connection and session log. |
+| EDC cluster fails | Review ICS provisioning logs, approved SSH/permissions, DNS, port, storage, cgroup and kernel requirements; never delete catalog data to retry. |
+| EDC resource errors | Verify scanner and source version, credentials/permissions, JDBC/TLS and agent status. |
+| B2B WSH error | Confirm WSH and integration services operational, endpoint/TLS, compatible DX plug-in and execution account. |
+| B2B event stuck | Correlate event/workflow logs, partner/profile route, document storage and retry policy; avoid duplicate replay. |
+| TLS errors | Verify CA chain, SAN hostname, expiry, correct store format and time; do not disable certificate validation. |
+| Upgrade precheck fails | Read target logs, PAM, disk space, catalog backup state, media; resolve or roll back per approved plan. |
+| FRA full | Monitor v$recovery_file_dest, RMAN policy and archive usage; expand or perform approved retention cleanup. Never delete archive files manually. |
+
+Capture sanitized evidence: exact product build, timestamp, OS/kernel, error code, log excerpt, component, recent change and tested fix. Escalate to Informatica or Oracle with version-specific support evidence.

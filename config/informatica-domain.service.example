@@ -1,0 +1,22 @@
+[Unit]
+Description=Informatica PowerCenter domain (lab example)
+After=network-online.target local-fs.target
+Wants=network-online.target
+RequiresMountsFor=/opt/informatica /data/informatica
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=informatica
+Group=informatica
+Environment=INFA_HOME=/opt/informatica/powercenter
+Environment=PATH=/opt/informatica/powercenter/isp/bin:/opt/informatica/powercenter/server/bin:/usr/bin:/bin
+ExecStart=/opt/informatica/powercenter/tomcat/bin/infaservice.sh startup
+ExecStop=/opt/informatica/powercenter/tomcat/bin/infaservice.sh shutdown
+TimeoutStartSec=900
+TimeoutStopSec=900
+LimitNOFILE=65536
+LimitNPROC=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,54 @@
+# 09 — Upgrade from 10.5.6 to 10.5.11
+
+PowerCenter and EDC 10.5.x direct hotfix path to 10.5.11 is documented; B2B release interoperability/plug-ins must be validated separately. Use the approved 10.5.11 hotfix instructions for exact release-specific actions and prerequisites rather than a fresh reinstall. Avoid simultaneous OS and Oracle upgrades unless required. Do not assume all product components use 10.5.11 numbering.
+
+## 1. Planning and readiness
+
+1. Compare source and target PAMs for actual OS/kernel, DB RU/PDB/clients, Windows, scanners, DT, B2B and optional connectors. Confirm support.
+2. Acquire authorized hotfix packages for all server nodes and clients, EDC packages/agents plus certified DX upgrades and plug-ins. Record checksums.
+3. Read upgrade prechecks, changes, known issues, JVM/OpenSSL and connector behavior; ensure free disk for backup/temp and catalog backup.
+4. Verify V01–V19 at baseline; record performance, config, schedules, workflow and scan results, catalog counts and B2B event IDs. Inventory certificates, encryption keys, environment variables and custom extensions.
+5. Rehearse in non-prod with same supported topology, take time measurements and agree rollback cutoff, RPO/RTO and maintenance window. Verify EDC backup/restore with vendor procedure; required catalog backup is validated by installer. Back up PC and B2B DB and repositories.
+
+## 2. Quiesce and capture recovery point
+
+- Disable external B2B intake, drain or record in-flight transactions; pause B2B schedules.
+- Stop EDC scheduled scans and profiling; wait for running jobs to complete.
+- Pause PC schedules and allow workflows to finish or handle approved abort/retry. Obtain operator acknowledgment.
+- Take supported application-level exports/backups while required services are running. Stop DX, EDC and PC according to vendor dependencies, including cluster-managed services as required.
+- Run coordinated Oracle RMAN backup plus archivelogs, domain and application home/config backups, EDC catalog-specific backups, B2B document store and encryption/keystore backups. Capture consistent VM snapshots only once state is quiesced, and record Oracle recovery point. Verify readable off-host copy.
+- Go/no-go sign-off: no productive jobs, backups proven, rollback instructions agreed.
+
+## 3. PowerCenter hotfix
+
+As informatica, stage approved media separately:
+```bash
+mkdir -p /software/informatica/10.5.11/pc
+tar -xf /software/informatica/10.5.11/PC_HOTFIX_MEDIA.tar -C /software/informatica/10.5.11/pc
+cd /software/informatica/10.5.11/pc
+find . -name install.sh -type f
+# From actual hotfix installer directory:
+./install.sh
+```
+
+Choose Apply HotFix, select existing /opt/informatica/powercenter home, verify detected 10.5.6, run prechecks, review summary and apply. Follow exact gateway / additional node order from 10.5.11 guide; do not leave mixed version domain servicing workloads. Reapply required post-hotfix changes, complete any documented service/repository upgrades (no repository recreation), check logs and service version. Preserve installer rollback directories (including BACK_FROM_HF when generated). Verify PC repo/IS/WSH and run test workflow, without reopening intake.
+
+## 4. EDC hotfix
+
+Use the licensed EDC 10.5.11 hotfix path from 10.5.6 and follow target EDC upgrade guide for catalog backup, cluster and services order. Stage media separately, run version-specific installer → Apply HotFix → existing /opt/informatica/edc; verify catalog backup preflight and all nodes. Apply any required bundled catalog infrastructure upgrade/migration and post-hotfix steps; preserve rollback artifacts and encryption material. Validate ICS_EDC, CS_EDC, MRS/DIS as selected, scanner and advanced-scanner agents. Re-run known Oracle and PC scans; compare lineage/asset counts, verify job status and search.
+
+## 5. B2B and clients
+
+During combined window keep B2B offline until approved target PC-DX interoperability is effective. Follow exact DX, server/client plug-in and Data Transformation upgrade/install order from target interoperability documentation; if the existing B2B release supports both PC builds, required plug-in changes still need confirmation. Back up DX repository/ODS, documents and configurations. Apply approved DX upgrade/migrations, register matching plug-in where required, verify repository mode Normal, WSH endpoints and security groups. Upgrade Windows PC Client to 10.5.11 matching server; upgrade B2B Client Plug-in/DT and EDC agents to certified combinations. Validate repository connectivity and test partner event.
+
+## 6. Regression, go-live and stabilization
+
+Repeat all validation checks, compare baseline counts and baseline performance, check service/SQL logs, TLS, backup and restart. Confirm no unprocessed B2B events and authorized replay plan. Get sign-off before reopening partner endpoints, PC scheduler and EDC scans. Monitor queues, workflow failure, repository and catalog capacity and latency for an agreed stabilization period; suggested 5 business days, not mandatory.
+
+## 7. Rollback
+
+Trigger if mandatory tests fail, catalog/repository corruption, critical defects or rollback decision time reached. Suspend intake and workflows; capture diagnostics. Choose vendor-supported hotfix rollback only if target instructions support that exact combination and repository/catalog changes are reversible. Do not remove BACK_FROM_HF. EDC rollback requires valid catalog backup; follow version-specific restore instruction. If rollback cannot safely reverse metadata changes, restore consistent pre-change Oracle recovery point, platform binaries/configuration, domain keys, catalog backup plus B2B files and repository, and compatible 10.5.6 clients/plug-ins together. Do not restore app VM alone against upgraded repository. Restore only to approved destination with DBA and change approval; if post-upgrade transactions occurred reconcile with business owner. Bring up DB → PC → EDC → B2B, repeat validation, resume only upon sign-off.
+
+## Upgrade evidence
+
+Record time, owner, node, before/after version, installer log, service state, validation results, incident/decision, rollback deadline, final disposition. Never commit logs with customer data.

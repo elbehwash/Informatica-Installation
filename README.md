@@ -1,1 +1,37 @@
 # Informatica-Installation
+
+End-to-end deployment and upgrade runbooks for Informatica PowerCenter, Enterprise Data Catalog (EDC), and B2B Data Exchange with an Oracle Database 19c repository on Oracle Linux 9.9.
+
+**Baseline:** Informatica 10.5.6. **Target:** 10.5.11. B2B Data Exchange and Data Transformation must use the separately certified release/plug-in combinations for each stage.
+
+> Production hold: Oracle Database's Linux support is not Informatica application certification. Obtain the exact version-specific PAMs and confirm Oracle Linux 9.9, kernel, Oracle 19c RU, PDB/service-name support, B2B interoperability and support entitlement before production deployment. The scripts are preparation/validation helpers, not unattended commercial installers. No proprietary media or credentials are included.
+
+## Installation order
+
+| Step | Runbook | Machine |
+|---|---|---|
+| 0 | [Architecture and compatibility gates](docs/00-planning.md) | Architect / all |
+| 1 | [Oracle Linux prerequisites](docs/01-linux.md) | All |
+| 2 | [Oracle Database 19c installation](docs/02-oracle-19c.md) | Database |
+| 3 | [Repository schemas and Oracle clients](docs/03-repositories.md) | Database / clients |
+| 4 | [PowerCenter 10.5.6](docs/04-powercenter.md) | PC / Windows |
+| 5 | [EDC 10.5.6](docs/05-edc.md) | EDC |
+| 6 | [B2B Data Exchange](docs/06-b2b.md) | B2B / PC / Windows |
+| 7 | [Security and operations](docs/07-operations.md) | All |
+| 8 | [Acceptance testing](docs/08-validation.md) | All |
+| 9 | [Upgrade to 10.5.11 / rollback](docs/09-upgrade.md) | All |
+| 10 | [Troubleshooting](docs/10-troubleshooting.md) | All |
+
+See [vendor references](docs/references.md), [deployment worksheet](config/deployment.example.md), [scripts](scripts/README.md) and [SQL](sql/README.md).
+
+Run the read-only preflight on each Linux host first:
+
+```bash
+bash scripts/preflight.sh
+```
+
+All values ending in example.local, the network addresses and service names are examples. Use your actual environment values. Run only the commands for the relevant host and user. Read each stage's stop/go criteria. Do not copy actual passwords, license keys, keystores, data, customer topology or proprietary installers into this public repository.
+
+## Status
+
+Runbooks researched and statically checked; not executed on a licensed Oracle/Informatica environment. A successful lab installation is not proof of vendor certification.

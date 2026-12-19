@@ -1,0 +1,5 @@
+INFAPDB =
+  (DESCRIPTION =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = infa-db01.example.local)(PORT = 1521))
+    (CONNECT_DATA = (SERVER = DEDICATED)(SERVICE_NAME = INFAPDB))
+  )

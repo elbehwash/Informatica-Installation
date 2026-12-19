@@ -1,0 +1,78 @@
+# 03 — Oracle repository schemas and application clients
+
+## 1. Schema isolation
+
+Recommended single PDB INFAPDB with separate users/tablespaces:
+
+| Owner | Tablespace | Initial / max | Use |
+|---|---|---|---|
+| INFA_PC_DOMAIN | PC_DOMAIN_TS | 2 / 20 GB | PC domain config |
+| INFA_PC_REPO | PC_REPO_TS | 5 / 100 GB | PC repository |
+| INFA_EDC_DOMAIN | EDC_DOMAIN_TS | 2 / 20 GB | EDC domain config |
+| INFA_EDC_MRS | EDC_MRS_TS | 5 / 100 GB | EDC Model Repository |
+| INFA_EDC_PROFILE | EDC_PROFILE_TS | 10 / 200 GB | Optional profiling warehouse |
+| INFA_B2B_REPO | B2B_REPO_TS | 5 / 100 GB | B2B repository |
+| INFA_B2B_ODS | B2B_ODS_TS | 10 / 200 GB | Optional reporting ODS |
+
+Add separate schemas for DIS cache, workflows or CMS only when enabled and documented. EDC catalog stores managed by Informatica Cluster Service are not arbitrary Oracle schemas. Set sizing/quotas based on workload. Do not use SYS/SYSTEM/DBA as Informatica owners. No public synonyms.
+
+## 2. Create owners
+
+DB admin must review the actual 10.5.6 and 10.5.11 setup guides. The provided SQL creates tablespaces, users and conservative direct grants; it does not replace release-specific privileges, character semantics, temp space and database parameter requirements. Run only approved schemas. Password prompts are masked, not stored in repository; choose unique vault-generated passwords that comply with vendor and Oracle rules (for script substitution, use ASCII letters and digits only; long random strings). Do not spool or record password prompts.
+
+From repo checkout on DB server, logged in as oracle:
+
+```bash
+sqlplus / as sysdba @sql/create-repositories.sql
+# optional separate scripts, only if features are selected:
+sqlplus / as sysdba @sql/create-profile.sql
+sqlplus / as sysdba @sql/create-b2b-ods.sql
+sqlplus / as sysdba @sql/validate-repositories.sql
+```
+
+The scripts require INFAPDB, Oracle Managed Files and the correct SYSDBA connection. Fresh-only; if a step fails, inspect partial DDL and resume manually rather than re-running blindly. Verify PDB open, NLS_CHARACTERSET AL32UTF8, NLS_NCHAR_CHARACTERSET AL16UTF16, TEMP and free space. Direct grants are preferable over roles for objects with stored code. Actual guide may require additional specific grants; reconcile with vendor rather than granting DBA. PowerCenter repository guidance lists session, table, view, sequence and synonym privileges. Domain and MRS requirements can differ. B2B requires object DDL including types, triggers and stored procedures.
+
+## 3. Connectivity
+
+Validate the registered service is INFAPDB (fully qualified if appropriate). Each user connects to the PDB, not the root SID.
+
+```text
+Host: infa-db01.example.local
+Port: 1521 (lab)
+Service: INFAPDB
+JDBC Thin (for software that explicitly expects Oracle Thin):
+jdbc:oracle:thin:@//infa-db01.example.local:1521/INFAPDB
+Informatica bundled JDBC custom string (when installer expects Informatica driver):
+jdbc:Informatica:oracle://infa-db01.example.local:1521;ServiceName=INFAPDB
+```
+
+Prefer installer host/port/service fields rather than manually switching JDBC drivers. B2B older installers may label the field SID; do not enter a PDB as SID. Verify the selected B2B release supports PDB/service-name/custom JDBC URL and correct driver syntax, or stop and choose a certified database architecture. Use TCPS per supported driver for production.
+
+## 4. Native Oracle client
+
+Where OCI/PowerCenter connections require an Oracle client, select the certified 19c build and matching architecture. Use Oracle's OL9 client install procedure with required RU and one-offs, or approved Instant Client if specifically supported. Oracle's documented 32-bit client prerequisites differ from 64-bit. Windows PowerCenter clients must have compatible Oracle client bitness for native connections.
+
+Example (authorized Instant Client RPMs staged locally, if allowed):
+```bash
+sudo dnf install ./oracle-instantclient19*-basic-*.rpm ./oracle-instantclient19*-sqlplus-*.rpm
+sudo install -d -m 0755 /etc/oracle/network/admin
+sudo cp config/tnsnames.ora.example /etc/oracle/network/admin/tnsnames.ora
+# Edit host/service names before using.
+export TNS_ADMIN=/etc/oracle/network/admin
+sqlplus -v
+nc -vz -w 3 infa-db01.example.local 1521
+sqlplus INFA_PC_REPO@INFAPDB
+```
+
+Use vendor-required ORACLE_HOME/LD_LIBRARY_PATH for a full client if applicable; don't mix multiple OCI versions. Configure environment for the actual service process, not just interactive login. Reconnect as each required owner, enter password securely and verify:
+
+```sql
+SELECT sys_context('USERENV','CON_NAME'), user FROM dual;
+CREATE TABLE INFA_INSTALL_TEST (id NUMBER PRIMARY KEY);
+INSERT INTO INFA_INSTALL_TEST VALUES (1);
+COMMIT;
+SELECT * FROM INFA_INSTALL_TEST;
+DROP TABLE INFA_INSTALL_TEST PURGE;
+```
+
+Run only against unused fresh repository schemas (test name must not already exist). Confirm product-specific database connectivity check before creating repositories.

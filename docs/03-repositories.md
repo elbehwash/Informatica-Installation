@@ -14,6 +14,8 @@ Oracle 21c requires the multitenant architecture. This lab creates CDB ORCL (SID
 | INFA_B2B_REPO | B2B_REPO_TS | 5 / 100 GB | B2B repository |
 | INFA_B2B_ODS | B2B_ODS_TS | 10 / 200 GB | Optional reporting ODS |
 
+All new repository tablespaces use explicit Oracle BIGFILE syntax with OMF, so a single datafile can have the configured maximum. At 8 KiB blocks, a traditional SMALLFILE datafile is limited to just under 32 GiB; 100/200 GiB would cause ORA-03206. Existing valid smallfile tablespaces under their limit need not be converted. See [Oracle CREATE TABLESPACE](https://docs.oracle.com/en/database/oracle/oracle-database/21/sqlrf/CREATE-TABLESPACE.html). These caps are examples, not storage reservations. Confirm actual edition (the installed Oracle home can be SE2 rather than planned EE) and exact Informatica PAM separately for each product and release.
+
 Add separate schemas for DIS cache, workflows or CMS only when enabled and documented. EDC catalog stores managed by Informatica Cluster Service are not arbitrary Oracle schemas. Set sizing/quotas based on workload. The four core schemas start at 14 GB and have combined AUTOEXTEND ceilings of 240 GB; optional schemas add up to 500 GB of additional ceilings. On a small/shared PUE disk, do not blindly use these illustrative maximums: budget data, system/temp/undo/redo, FRA, backup, OS and all other services, and reduce MAXSIZE/QUOTA in a local reviewed copy before execution if needed. No new files without approved capacity. Do not use SYS/SYSTEM/DBA as Informatica owners. No public synonyms.
 
 ## 2. Create owners
@@ -36,6 +38,29 @@ sqlplus / as sysdba @sql/validate-repositories.sql
 ```
 
 The scripts require INFAPDB, Oracle Managed Files and the correct SYSDBA connection. Fresh-only; if a step fails, inspect partial DDL and resume manually rather than re-running blindly. Verify PDB open, NLS_CHARACTERSET AL32UTF8, NLS_NCHAR_CHARACTERSET AL16UTF16, TEMP and free space. Direct grants are preferable over roles for objects with stored code. Actual guide may require additional specific grants; reconcile with vendor rather than granting DBA. PowerCenter repository guidance lists session, table, view, sequence and synonym privileges. Domain and MRS requirements can differ. B2B requires object DDL including types, triggers and stored procedures.
+
+### Recovery from ORA-03206 on PC_REPO_TS
+
+If the original core SQL created the PC domain tablespace/user and grants, but failed at PC_REPO_TS, Oracle's earlier successful DDL remains committed. Do not rerun the whole file or drop the PC domain. From the updated branch, first inspect the existing users and tablespaces within INFAPDB:
+
+```sql
+ALTER SESSION SET CONTAINER=INFAPDB;
+SHOW PARAMETER db_block_size
+SHOW PARAMETER db_create_file_dest
+SELECT username, account_status, default_tablespace FROM dba_users
+ WHERE username IN ('INFA_PC_DOMAIN','INFA_PC_REPO','INFA_EDC_DOMAIN','INFA_EDC_MRS');
+SELECT tablespace_name, bigfile, status FROM dba_tablespaces
+ WHERE tablespace_name IN ('PC_DOMAIN_TS','PC_REPO_TS','EDC_DOMAIN_TS','EDC_MRS_TS');
+```
+
+After checking mount capacity and readiness, only if the PC domain block completed and the three remaining core users/tablespaces are absent:
+
+```bash
+sqlplus -L / as sysdba @sql/resume-after-pc-domain.sql
+sqlplus -L / as sysdba @sql/validate-repositories.sql
+```
+
+The recovery script checks the exact state, including grants/quota, then executes only the last three core schema blocks. If anything differs, stop and review manually rather than dropping anything. A BIGFILE tablespace with a 100 GiB maximum starts at the specified initial 5 GiB; it does not allocate 100 GiB immediately. Budget aggregate maximums before creating or extending any file.
 
 ## 3. Connectivity
 

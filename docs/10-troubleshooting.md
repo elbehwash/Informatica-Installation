@@ -11,6 +11,7 @@
 | ORA-12514 | lsnrctl services, PDB open, actual registered service name and TNS. Use service not CDB SID. |
 | ORA-01017 / ORA-28000 | Verify schema in INFAPDB, vault secret/account state/profile and appropriate lockout remediation; never log password. |
 | ORA-01031 / ORA-01950 | Review direct documented object privileges and quota; grant only exact needed privileges. |
+| ORA-03206 | A 100/200 GiB MAXSIZE on a single 8 KiB smallfile datafile exceeds its approximately 32 GiB limit. Updated SQL uses explicit BIGFILE with OMF. Inspect partial DDL and follow [recovery instructions](03-repositories.md); do not drop existing objects. |
 | Repository creation fails | Check empty schema, owner/default/temp tablespaces, Oracle NLS and privileges; do not drop existing content. |
 | Domain unavailable | Check process, hostname, port/firewall, DB connection, secure key and certificates, node/domain logs. |
 | PC session Oracle errors | Check service process TNS_ADMIN, OCI bitness, ORACLE_HOME and driver certification, source/target connection and session log. |

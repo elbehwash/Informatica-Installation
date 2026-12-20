@@ -4,7 +4,7 @@
 
 ## 1. Preconditions
 
-Pass planning/OS/DB gates. Ensure the Oracle repository accounts are empty and accessible, licensed media is full installer (not a hotfix), correct OS and driver, and required ports are reserved. Keep application services non-root.
+Pass planning/OS/DB gates. Complete [native Oracle connectivity on both PC nodes](15-oracle-native-client.md), including the secure TNS alias and effective service environment, before enabling the repository service. Ensure the Oracle repository accounts are empty and accessible, licensed media is full installer (not a hotfix), correct OS and driver, and required ports are reserved. Keep application services non-root.
 
 ## 2. Stage and launch
 
@@ -64,7 +64,8 @@ Open Administrator at the URL shown by the installation summary. Example https:/
 In Administrator: select Domain_PC → Services and Nodes → Actions/New → PowerCenter Repository Service (if not created by installer).
 
 - Name PCRS_PC; license and Node_PC01.
-- Database type Oracle, connection string/service alias per service UI (INFAPDB), login INFA_PC_REPO and vault password.
+- Database type Oracle; **native connection string** INFAPDB (secure TNS alias with TCPS, not JDBC and not CDB SID), login INFA_PC_REPO and vault password. Domain DB uses a separate JDBC connection and INFA_PC_DOMAIN. Verify SQL*Plus as actual service owner on all eligible nodes, including network protocol TCPS.
+- If the service exists but enable fails with DOM_10079, do not delete/recreate it. Open Logs → Services → PCRS_PC and follow [native client recovery](15-oracle-native-client.md), including ORA-12154 and actual start error. After connectivity recovery, refresh service environment in an approved restart and enable the existing service.
 - Choose correct Unicode-capable repository code page compatible with the DB, integration service and clients; do not blindly use 7-bit ASCII.
 - For fresh empty repo use Create New Repository Contents if prompted. Set operating mode Normal after initialization (Exclusive only for documented maintenance like plug-in registration).
 - Enable service and verify available. If contents already exist, stop and review; do not delete or recreate.
@@ -85,9 +86,9 @@ Administrator → New → Web Services Hub; name WSH_PC, node/license, allocated
 
 Install exact 10.5.6 PowerCenter client on certified Windows. Run vendor setup, install Repository Manager, Designer, Workflow Manager, Workflow Monitor; add Oracle native client if required. Add gateway host/port and Domain_PC through client domain configuration; import trusted certificates as documented. Connect to PCRS_PC, create folder TEST_PC, use least-privilege test developer, import a test flat-file source/target and create a Source → Expression → Target mapping. Create session/workflow, run, inspect workflow/session log and output count/checksum.
 
-## 9. Optional second gateway/node
+## 9. Add Node_PC02 to Domain_PC
 
-After proving one node and PAM/license, install the identical build on the second PC host; select Join existing domain, enter existing domain/gateway endpoint, credentials, unique Node_PC02, approved security key/trust material, service ports. Configure failover/grid only if licensed; validate shared storage and node failover. Do not introduce mixed versions except within documented hotfix workflow.
+Follow the complete [TLS worker-node join runbook](14-join-powercenter-node.md) after the first gateway is healthy. It documents the observed installer worksheet, port reservations, secure original siteKey transfer, FrameworkUtils_0007 remediation, CLI/Administrator validation and approved service placement. The second host also has planned EDC; check co-location, distinct ports, capacity and PAM. Joining a worker does not provide gateway HA. Configure failover/grid only if licensed; validate shared storage and node recovery. Do not introduce mixed versions except within documented hotfix workflow.
 
 **Exit:** normal repository, Integration Service, WSH, Windows client and deterministic test workflow all healthy. Save test evidence and configuration without secrets.
 

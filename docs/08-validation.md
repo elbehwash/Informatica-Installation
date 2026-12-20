@@ -9,8 +9,11 @@ Use this checklist at 10.5.6 baseline and repeat at 10.5.11. Attach actual evide
 | V03 | Oracle ZIP/OUI inventory, OPatch and SQL registry | Intended 21c RU, SUCCESS for applied SQL patches in root/PDB; base-only lab recorded as exception, not certified go-live |
 | V04 | Oracle service and users | Listener reachable, INFAPDB READ WRITE, each owner valid |
 | V05 | DB DDL smoke test | Create/insert/read/drop test object as each owner |
-| V06 | Domain services | Both gateway nodes/domains healthy, no repeated fatal errors |
-| V07 | PC repository and IS | Enabled, normal mode, correct code pages |
+| V06 | Domain services | Node_PC01 gateway healthy; Node_PC02 worker joined and healthy (if selected); separate EDC domain healthy once deployed; no repeated fatal errors |
+| V07 | PC repository and IS | Enabled, normal mode, correct code pages; no repository reinitialization or startup errors |
+| V24 | Oracle native client on PC nodes | Approved OCI version/bitness, service-user SQL*Plus with INFAPDB TNS alias and TCPS session verified on both eligible nodes |
+| V25 | Worker join | Unique Node_PC02 worker in Domain_PC, original siteKey readable by service owner, secure communication, matching build and nonoverlapping local ports; no secrets in evidence |
+| V26 | PC/EDC co-location (if selected) | Certified placement and capacity, distinct port ranges, separate domain identities and independent services |
 | V08 | WSH and Windows clients | Actually accessible and correct build |
 | V09 | PC workflow | Known source row count, deterministic target row count/checksum and no unexpected rejects |
 | V10 | EDC cluster and Catalog Service | Managed services healthy, UI search works |

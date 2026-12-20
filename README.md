@@ -4,7 +4,7 @@ End-to-end deployment and upgrade runbooks for Informatica PowerCenter, Enterpri
 
 **Baseline:** Informatica 10.5.6 (`informatica_1056_server_linux-x64.tar`). **Target:** 10.5.11 (`informatica_10511_server_linux-x64.tar`). See [media and staging](docs/upgrade-media.md). B2B Data Exchange and Data Transformation must use the separately certified release/plug-in combinations for each stage.
 
-> **PUE-only branch:** Oracle Linux 8.10 (x86-64, RHCK candidate) + Oracle Database 21c EE. Use the official Oracle 21c database-home ZIP image and Oracle Universal Installer (OUI), not a database-server RPM. Public Informatica 10.5.x announcements include Oracle 21c for the platform, PC repository, MRS and EDC deployment, but exact 10.5.6/10.5.11 PAM rows, B2B and Axon interoperability, kernel/client/RU and TLS support remain gates. Oracle 21c is an innovation release (Premier Support ends July 2027 per Oracle's October 2026 policy; no Extended Support). The public base ZIP image is 21.3 and lacks current security RUs; it is suitable only for a security-approved isolated functional lab if a current RU is unavailable. Do not treat this branch as a GStats production architecture or downgrade/reimage an active Cloudera node. The scripts are preparation/validation helpers, not unattended commercial installers. No proprietary media or credentials are included.
+> **PUE-only branch:** Oracle Linux 8.10 (x86-64, RHCK candidate) + Oracle Database 21c (planned EE; the lab SQL*Plus output reported SE2 21.3, so confirm licensing and edition-specific PAM). Use the official Oracle 21c database-home ZIP image and Oracle Universal Installer (OUI), not a database-server RPM. Public Informatica 10.5.x announcements include Oracle 21c for the platform, PC repository, MRS and EDC deployment, but exact 10.5.6/10.5.11 PAM rows, B2B and Axon interoperability, kernel/client/RU and TLS support remain gates. Oracle 21c is an innovation release (Premier Support ends July 2027 per Oracle's October 2026 policy; no Extended Support). The public base ZIP image is 21.3 and lacks current security RUs; it is suitable only for a security-approved isolated functional lab if a current RU is unavailable. Do not treat this branch as a GStats production architecture or downgrade/reimage an active Cloudera node. The scripts are preparation/validation helpers, not unattended commercial installers. No proprietary media or credentials are included.
 
 ## Assigned environment
 
@@ -15,12 +15,12 @@ PUE test — pue.local. Three assigned servers; no customer infrastructure detai
 | Role | Primary assigned FQDN | IPv4 |
 |---|---|---|
 | PowerCenter / Data Engineering | inf-pc-edc-01.pue.local | 192.168.100.30 |
-| EDC | inf-pc-edc-02.pue.local | 192.168.100.31 |
+| PowerCenter worker candidate (Node_PC02) / EDC | inf-pc-edc-02.pue.local | 192.168.100.31 |
 | Oracle 21c | inf-orc-ax.pue.local | 192.168.100.32 |
 | Axon | inf-orc-ax.pue.local | 192.168.100.32 |
 | B2B | inf-pc-edc-01.pue.local (proposed co-location; pending confirmation and PAM/capacity) | 192.168.100.30 |
 
-Preserved the previous role split on the renamed application machines: PC on 01, EDC on 02. If both machines must carry both products, confirm the separate-domain/HA and capacity design before changing roles. The new names and IPs supersede the previous CDP worker identities. Do not rename/reconfigure a live cluster node.
+PC gateway Node_PC01 is on 01; the lab is adding PC worker Node_PC02 on 02 to Domain_PC. EDC remains planned on 02 in its separate domain; PC/EDC co-location, capacity, distinct local ports and PAM require validation. Joining a worker is not gateway HA, and completed membership has not been verified. The new names and IPs supersede the previous CDP worker identities. Do not rename/reconfigure a live cluster node.
 
 See [inventory](config/hosts.csv), [hosts-file example](config/hosts.example) and [TLS endpoint register](config/tls-endpoints.csv) for all nodes and [TLS implementation](docs/11-tls.md) **before** application installation.
 
@@ -42,7 +42,9 @@ The previous OL9.9 hosts were active Cloudera workers. Do not perform an in-plac
 | 1 | [Oracle Linux prerequisites](docs/01-linux.md) | All |
 | 2 | [Oracle Database 21c ZIP / GUI installation](docs/02-oracle-21c.md) | Database |
 | 3 | [Repository schemas and Oracle clients](docs/03-repositories.md) | Database / clients |
+| 3a | [Oracle Instant Client and ORA-12154 / DOM_10079 recovery](docs/15-oracle-native-client.md) | Both PC nodes |
 | 4 | [PowerCenter 10.5.6](docs/04-powercenter.md) | PC / Windows |
+| 4a | [Join Node_PC02 to the secure Domain_PC](docs/14-join-powercenter-node.md) | PC gateway / worker |
 | 5 | [EDC 10.5.6](docs/05-edc.md) | EDC |
 | 6 | [Axon installation and EDC integration](docs/12-axon.md) | Axon |
 | 6a | [B2B Data Exchange](docs/06-b2b.md) | B2B / PC / Windows |
@@ -63,4 +65,4 @@ The three hostnames and IPv4 addresses in the inventory are assigned. Subnet pre
 
 ## Status
 
-Runbooks researched and statically checked; not executed on a licensed Oracle/Informatica environment. A successful lab installation is not proof of vendor certification.
+Runbooks researched and statically checked. On 20–21 December 2026 the PUE operator reported successful Oracle native connectivity after ORA-12154 troubleshooting (21.24 Instant Client observed on Node_PC02). Final TCPS evidence, PCRS_PC enable/content status and Node_PC02 membership remain to be verified. Temporary TCP diagnostic steps are not an accepted deployment transport. A successful lab installation is not proof of vendor certification.

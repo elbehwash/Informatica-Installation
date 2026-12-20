@@ -6,9 +6,9 @@ Use TLS from the first installation in this environment. A TLS-enabled UI alone 
 
 | Certificate / trust material | DNS identity / endpoints | Format / notes |
 |---|---|---|
-| PowerCenter domain | inf-pc-edc-01.pue.local | Same custom domain identity across joined nodes per Informatica 10.5.6; separate Admin/WSH identity if required |
+| PowerCenter domain | inf-pc-edc-01.pue.local, inf-pc-edc-02.pue.local (worker) | Same custom domain identity across joined nodes per Informatica 10.5.6; separate Admin/WSH identity if required |
 | EDC domain | inf-pc-edc-02.pue.local | Same domain material on joined nodes, separate catalog HTTPS service certificates as applicable |
-| Oracle listener / DB | inf-orc-ax.pue.local | Oracle wallet; TCP 2484 proposed, TCPS exclusively for remote applications |
+| Oracle listener / DB | inf-orc-ax.pue.local | Oracle wallet; TCPS 2484 proposed, TCPS exclusively for remote applications |
 | Axon web UI | inf-orc-ax.pue.local | CRT/PEM plus matching web server key; HTTPS 9443 proposed |
 | B2B web (if approved) and WSH integration | inf-pc-edc-01.pue.local, actual WSH host | B2B release-specific certificate store and endpoint; HTTPS port to be verified |
 | Client trust | CA root/intermediate for each peer, domain PEM/JKS | Distribute trust only, never private signing keys |
@@ -124,7 +124,7 @@ In PC and EDC installers (first node and nodes joining), select **secure communi
 jdbc:Informatica:oracle://inf-orc-ax.pue.local:2484;ServiceName=INFAPDB;EncryptionMethod=SSL;HostNameInCertificate=inf-orc-ax.pue.local;ValidateServerCertificate=true
 ```
 
-Verified against 10.5.11 security documentation; confirm identical properties with 10.5.6 shipped drivers and supported database truststore fields. Use for supported bundled JDBC driver only; thin JDBC needs documented Oracle TCPS descriptors. Secure the PC Repository Service and EDC Model Repository as well; configure native connections via TCPS TNS alias. Configure DIS/profiling, B2B repositories and connector trust according to exact drivers. If a release cannot validate TCPS and identity, stop; no plaintext fallback.
+Verified against 10.5.11 security documentation; confirm identical properties with 10.5.6 shipped drivers and supported database truststore fields. Use for supported bundled JDBC driver only; thin JDBC needs documented Oracle TCPS descriptors. Secure the PC Repository Service and EDC Model Repository as well; configure native connections via TCPS TNS alias. Follow [native client configuration](15-oracle-native-client.md) on both PowerCenter nodes, including service-user trust and SQL session protocol verification; the temporary isolated TCP naming diagnostic is not accepted as TLS evidence. For Node_PC02, use [secure worker join](14-join-powercenter-node.md) with the active site's original encryption key plus the required existing TLS material. Configure DIS/profiling, B2B repositories and connector trust according to exact drivers. If a release cannot validate TCPS and identity, stop; no plaintext fallback.
 
 Admin tools: enable HTTPS 8443 on each distinct domain host and test via approved CA. Configure PC secure Web Services Hub port/keystore, EDC catalog HTTPS port and client/resource TLS. For command tools and Windows clients set INFA_TRUSTSTORE to directory containing infa_truststore.jks and .pem. Where required, set INFA_TRUSTSTORE_PASSWORD to vendor-encrypted value (use documented pmpasswd from same build; protect shell history). Copy trust only. Confirm PC Developer/Repository Manager connects to secure gateway. For EDC managed cluster, use the release's secure cluster/catalog settings and supported certificate replacement; verify inter-service encryption and trust; no arbitrary replacement of cluster internals.
 
@@ -138,6 +138,7 @@ B2B: configure supported HTTPS/TLS in Operation Console/server and WSH URL, CA t
 
 ```bash
 bash scripts/check-tls.sh inf-pc-edc-01.pue.local 8443 /secure/trust/ca-chain.pem
+# EDC HTTPS only if installed: replace 8443 with the observed distinct port.
 bash scripts/check-tls.sh inf-pc-edc-02.pue.local 8443 /secure/trust/ca-chain.pem
 bash scripts/check-tls.sh inf-orc-ax.pue.local 9443 /secure/trust/ca-chain.pem
 curl --cacert /secure/trust/ca-chain.pem -IL https://inf-pc-edc-01.pue.local:8443/

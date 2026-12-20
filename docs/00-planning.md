@@ -5,10 +5,10 @@
 | FQDN | IPv4 | Role | Capacity |
 |---|---|---|---|
 | inf-pc-edc-01.pue.local | 192.168.100.30 | PowerCenter domain; candidate B2B co-location | Verify actual CPU/RAM/disk |
-| inf-pc-edc-02.pue.local | 192.168.100.31 | EDC domain/catalog candidate, standalone lab | Verify actual CPU/RAM/disk/cluster requirements |
+| inf-pc-edc-02.pue.local | 192.168.100.31 | Candidate PowerCenter worker Node_PC02 plus EDC domain/catalog; co-location conditional | Verify actual CPU/RAM/disk/cluster requirements |
 | inf-orc-ax.pue.local | 192.168.100.32 | Oracle Database 21c and Axon (separate service users/homes/data) | Verify combined memory/storage capacity |
 
-Target OS is Oracle Linux **8.10 x86-64** on all three test hosts. Prefer the Red Hat Compatible Kernel (RHCK, kernel 4.18 series) to align with the published earlier EDC OL8 RHCK-only announcement; exact current PAM still required. Check actual kernel and release after approved fresh provisioning. Use the assigned new hostnames and IPv4 addresses on clean lab hosts; never clone duplicate hostnames/IPs or rename a live Cloudera host. Verify DNS A/PTR records and local hostname resolution. Prior OL9.9 machines served Cloudera: use new guests or approved decommission, backup/restore points and reinstall; never downgrade an active host in place. Do NOT automatically reset the hostname or install on an existing CDP/production node without verifying impact and approved capacity. The three server IPs are supplied; no administrator/Windows client IP or confirmed B2B server assignment was supplied; B2B co-location on the PowerCenter host is a proposal, not a decision. Do not install B2B until approved. Prefer separate PowerCenter and EDC domains, single Oracle PDB with independent owners, standalone Axon test using its supported PostgreSQL. No HA in the lab. Map node 01 to PC and node 02 to EDC as before; combined PC/EDC or HA deployments require separate design approval. Read [three-host constraints](13-topology.md).
+Target OS is Oracle Linux **8.10 x86-64** on all three test hosts. Prefer the Red Hat Compatible Kernel (RHCK, kernel 4.18 series) to align with the published earlier EDC OL8 RHCK-only announcement; exact current PAM still required. Check actual kernel and release after approved fresh provisioning. Use the assigned new hostnames and IPv4 addresses on clean lab hosts; never clone duplicate hostnames/IPs or rename a live Cloudera host. Verify DNS A/PTR records and local hostname resolution. Prior OL9.9 machines served Cloudera: use new guests or approved decommission, backup/restore points and reinstall; never downgrade an active host in place. Do NOT automatically reset the hostname or install on an existing CDP/production node without verifying impact and approved capacity. The three server IPs are supplied; no administrator/Windows client IP or confirmed B2B server assignment was supplied; B2B co-location on the PowerCenter host is a proposal, not a decision. Do not install B2B until approved. Prefer separate PowerCenter and EDC domains, single Oracle PDB with independent owners, standalone Axon test using its supported PostgreSQL. No gateway HA in the lab by default. Node_PC01 on host 01 is the PC gateway; host 02 is the candidate PC worker Node_PC02 in Domain_PC plus the planned separate Domain_EDC. Confirm completed worker membership, PAM/capacity and distinct ports before co-location. Combined PC/EDC or HA deployments require separate design approval. See [worker join](14-join-powercenter-node.md). Read [three-host constraints](13-topology.md).
 
 ## Network plan
 
@@ -16,7 +16,7 @@ Target OS is Oracle Linux **8.10 x86-64** on all three test hosts. Prefer the Re
 |---|---|
 | All hosts → DNS, NTP | TCP/UDP 53; UDP 123 as appropriate |
 | PC, EDC, B2B → DB | TCP 2484 (TCPS), or approved Oracle TCPS listener |
-| PC/EDC admin → domain gateway | TCP 6005 proposed, distinct host |
+| PC/EDC admin → domain gateway | TCP 6005 PC gateway; EDC gateway distinct available port if co-located |
 | Admin browser → domain | HTTPS 8443 proposed; no plaintext application listener exposed |
 | PC/EDC node-to-node | Actual configured service allocation ranges |
 | Browser → Axon | HTTPS 9443 proposed (actual installer port) |

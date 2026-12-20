@@ -1,6 +1,6 @@
 # 05 — Enterprise Data Catalog 10.5.6
 
-EDC 10.5.x includes managed catalog infrastructure. Do not deploy generic Hadoop/Solr/MongoDB/Nomad packages or substitute their versions. The exact topology, preflight commands, component ports, SSH/sudo policy and OS/cgroup settings must be taken from the 10.5.6 EDC media/guide and EDC PAM. This runbook uses a separate EDC domain. The assigned single EDC host is conditional on supported single-node topology and capacity; if the release requires more nodes, obtain additional machines.
+EDC 10.5.x includes managed catalog infrastructure. Do not deploy generic Hadoop/Solr/MongoDB/Nomad packages or substitute their versions. The exact topology, preflight commands, component ports, SSH/sudo policy and OS/cgroup settings must be taken from the 10.5.6 EDC media/guide and EDC PAM. This runbook uses a separate EDC domain. Node_PC02 is also being added on the same assigned host: before EDC setup review [worker join](14-join-powercenter-node.md), supported co-location and capacity, and reserve separate nonoverlapping service port ranges; if not supported, obtain another approved host. The assigned single EDC host is conditional on supported single-node topology and capacity; if the release requires more nodes, obtain additional machines.
 
 > Confirm [media verification](upgrade-media.md) and the relevant licensed components of the archive before installation; additional EDC packages may be required.
 
@@ -34,7 +34,7 @@ Select prerequisite check and then fresh install of licensed EDC/platform compon
 | Domain config user | INFA_EDC_DOMAIN |
 | DB secure TCPS port | 2484 (mandatory; trusted CA and hostname checks) |
 | DB host/service | inf-orc-ax.pue.local / INFAPDB |
-| Gateway / admin ports | 6005 / 8443 proposed on separate host |
+| Gateway / admin ports | TBD distinct from PowerCenter worker; 6005 conflicts if allocated to Node_PC02; 8443 only if free |
 | Catalog paths | /data/informatica/edc/catalog, separate backup/staging |
 | Domain security | mandatory custom CA-signed domain TLS, Admin HTTPS and Oracle TCPS; protected encryption key |
 | License | EDC entitlements and scanner options |

@@ -33,7 +33,7 @@ find . -name install.sh -type f
 ./install.sh
 ```
 
-Choose Apply HotFix, select existing /opt/informatica/powercenter home, verify detected 10.5.6, run prechecks, review summary and apply. Follow exact gateway / additional node order from 10.5.11 guide; do not leave mixed version domain servicing workloads. Reapply required post-hotfix changes, complete any documented service/repository upgrades (no repository recreation), check logs and service version. Preserve installer rollback directories (including BACK_FROM_HF when generated). Verify PC repo/IS/WSH and run test workflow, without reopening intake.
+Choose Apply HotFix, select existing /opt/informatica/powercenter home, verify detected 10.5.6, run prechecks, review summary and apply. Discover the actual Domain_PC node list, including Node_PC02 if joined, and confirm both nodes have the approved native Oracle client/TCPS baseline. Follow exact gateway / additional node order from 10.5.11 guide for every registered node; do not leave mixed version domain servicing workloads. Reapply required post-hotfix changes, complete any documented service/repository upgrades (no repository recreation), check logs and service version. Preserve installer rollback directories (including BACK_FROM_HF when generated). Verify PC repo/IS/WSH and run test workflow, without reopening intake.
 
 ## 4. EDC hotfix
 

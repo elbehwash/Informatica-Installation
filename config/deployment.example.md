@@ -4,7 +4,7 @@
 |---|---|
 | Environment | PUE testing (pue.local) |
 | OS / kernel | Oracle Linux 8.10 x86-64 / RHCK 4.18 series candidate; verify actual build/PAM |
-| DB version | 21c EE; LINUX.X64_213000_db_home.zip; GUI OUI, 21.3 base; approved RU pending |
+| DB version | 21c planned EE; observed lab SE2 21.3; LINUX.X64_213000_db_home.zip; GUI OUI; approved edition/RU/PAM pending |
 | DB data / FRA / backup staging | /u01/app/oracle/oradata; /u01/app/oracle/fast_recovery_area; /u01/app/oracle/backup (approved separate mounts or capacity budget) |
 | DB memory / swap | 6 GiB initial DBCA target example; 16 GiB swap if RAM >16 GiB (HugePages adjustment); validate headroom |
 | DB host / service | inf-orc-ax.pue.local (192.168.100.32) / INFAPDB |
@@ -14,10 +14,14 @@
 | TNS_ADMIN (21c read-only home) | actual `orabasehome` output + /network/admin |
 | Oracle RU / kernel / PAM approval | TBD after verification |
 | PC host / node / domain | inf-pc-edc-01.pue.local (192.168.100.30) / Node_PC01 / Domain_PC |
+| PC worker candidate | inf-pc-edc-02.pue.local (192.168.100.31) / Node_PC02 / join Domain_PC (worker); membership pending verification |
+| PC worker ports | 6005, 6006–6009, 6014–6114 observed installer candidates; confirm; no overlap with EDC |
+| PC client | Instant Client 21.24 observed on worker; PAM-approved version on both nodes; explicit TNS_ADMIN; INFAPDB TCPS alias |
 | PC home | /opt/informatica/powercenter |
 | PC domain / repo owners | INFA_PC_DOMAIN / INFA_PC_REPO |
 | PC services | PCRS_PC, PCIS_PC, WSH_PC |
 | EDC host / node / domain | inf-pc-edc-02.pue.local (192.168.100.31) / Node_EDC01 / Domain_EDC |
+| EDC co-location | Conditional: separate domain, PAM, available resources and distinct local ports |
 | EDC home | /opt/informatica/edc |
 | EDC domain / MRS / profile | INFA_EDC_DOMAIN / INFA_EDC_MRS / INFA_EDC_PROFILE |
 | EDC services | ICS_EDC, CS_EDC, MRS_EDC, DIS_EDC |

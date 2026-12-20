@@ -78,6 +78,8 @@ Use the secure database/custom JDBC option when required to enforce TCPS; never 
 
 ## 4. Native Oracle client
 
+**Required on both eligible PowerCenter nodes.** Follow [15 — Oracle Instant Client and ORA-12154 / DOM_10079 recovery](15-oracle-native-client.md) for the OL8.10 yum installation, effective TNS_ADMIN, native SQL*Plus tests, TLS-only steady state, temporary diagnostic isolation and PCRS_PC recovery. Native repository connection identifier is the secure TNS alias INFAPDB, not the domain JDBC URL. The operator reported native connectivity recovery on 21 December 2026; final TCPS and service status are still validation gates.
+
 Where OCI/PowerCenter connections require an Oracle client, select the PAM-certified client release/RU and matching architecture for both 10.5.6 and 10.5.11 with the 21c server. A working 21c server does not automatically certify a 21c client or bundled JDBC driver. Use Oracle's [21c Linux client documentation](https://docs.oracle.com/en/database/oracle/oracle-database/21/lacli/) or approved Instant Client if certified. Windows PowerCenter clients must have compatible Oracle client bitness for native connections.
 
 Example (authorized Instant Client RPMs staged locally, if allowed):
@@ -93,7 +95,8 @@ rpm -Kv "$BASIC_RPM" "$SQLPLUS_RPM"
 sudo dnf --assumeno --setopt=localpkg_gpgcheck=1 install "$BASIC_RPM" "$SQLPLUS_RPM"
 sudo dnf --setopt=localpkg_gpgcheck=1 install "$BASIC_RPM" "$SQLPLUS_RPM"
 sudo install -d -m 0755 /etc/oracle/network/admin
-sudo cp config/tnsnames.ora.example /etc/oracle/network/admin/tnsnames.ora
+# Review/merge config/tnsnames.ora.example into /etc/oracle/network/admin/tnsnames.ora.
+# Back up existing Oracle Net settings; do not overwrite existing aliases or wallet config.
 # Configure the client wallet/CA and sqlnet.ora according to the TLS guide first.
 # Edit host/service names before using.
 export TNS_ADMIN=/etc/oracle/network/admin

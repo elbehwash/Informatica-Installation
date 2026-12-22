@@ -20,7 +20,7 @@ This runbook adds Node_PC02 as a **worker** to the existing Domain_PC gateway. I
 
 During the actual lab join attempt the console validated the domain and listed Node_PC01 only, then failed defineworkernode with FrameworkUtils_0007. The node registration and status on completion have not been verified. Record them privately rather than treating this attempt as a successful join.
 
-The second host was originally allocated to EDC and is now also a candidate PC worker. Keep Domain_EDC distinct unless the architecture is explicitly revised. If EDC or other software is already present, do not proceed until PC/EDC co-location, certified topology, capacity and port plan are approved. Use separate installation/runtime directories and service ranges: the same TCP port can be reused on different IP hosts, not by two processes binding the same address on one host. Do not remove or interrupt EDC to free a port.
+Node_PC02 is the PowerCenter worker in Domain_PC. EDC is installed on host 03 as Node_EDC01 in the same domain and was converted to an additional gateway. See [EDC](05-edc.md). Different software homes and local port plans are required; do not remove or interrupt EDC to free a port.
 
 ## 2. Prerequisites
 
@@ -66,7 +66,7 @@ These are candidate values from one run, not blanket firewall rules. Use the ins
 
 ## 3. Copy the original domain encryption key securely
 
-All nodes in the same domain require the encryption key originally generated for that domain. Use the real configured path on Node_PC01, not a key from Domain_EDC, a TLS key, or a newly generated file. Default location:
+All nodes in the same domain require the encryption key originally generated for that domain. Use the real configured path on Node_PC01, not a key from an unrelated domain, a TLS key, or a newly generated file. Default location:
 
 ~~~text
 /opt/informatica/powercenter/isp/config/keys/siteKey

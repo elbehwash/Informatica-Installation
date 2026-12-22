@@ -14,17 +14,19 @@
 | TNS_ADMIN (21c read-only home) | actual `orabasehome` output + /network/admin |
 | Oracle RU / kernel / PAM approval | TBD after verification |
 | PC host / node / domain | inf-pc-edc-01.pue.local (192.168.100.30) / Node_PC01 / Domain_PC |
-| PC worker candidate | inf-pc-edc-02.pue.local (192.168.100.31) / Node_PC02 / join Domain_PC (worker); membership pending verification |
-| PC worker ports | 6005, 6006–6009, 6014–6114 observed installer candidates; confirm; no overlap with EDC |
+| PC worker | inf-pc-edc-02.pue.local (192.168.100.31) / Node_PC02 / join Domain_PC (worker); joined; verify failover |
+| PC worker ports | 6005, 6006–6009, 6014–6114 observed installer candidates; confirm actual |
 | PC client | Instant Client 21.24 observed on worker; PAM-approved version on both nodes; explicit TNS_ADMIN; INFAPDB TCPS alias |
 | PC home | /opt/informatica/powercenter |
 | PC domain / repo owners | INFA_PC_DOMAIN / INFA_PC_REPO |
 | PC services | PCRS_PC, PCIS_PC, WSH_PC |
-| EDC host / node / domain | inf-pc-edc-02.pue.local (192.168.100.31) / Node_EDC01 / Domain_EDC |
-| EDC co-location | Conditional: separate domain, PAM, available resources and distinct local ports |
+| EDC host / node / domain | inf-pc-edc-03.pue.local (IPv4 TBD) / Node_EDC01 / Domain_PC |
+| EDC role | Additional gateway; separate software home on dedicated EDC host; failover approval pending |
 | EDC home | /opt/informatica/edc |
-| EDC domain / MRS / profile | INFA_EDC_DOMAIN / INFA_EDC_MRS / INFA_EDC_PROFILE |
-| EDC services | ICS_EDC, CS_EDC, MRS_EDC, DIS_EDC |
+| EDC shared domain / MRS / profile / DAA | INFA_PC_DOMAIN / INFA_EDC_MRS / INFA_EDC_PROFILE / INFA_EDC_DAA |
+| EDC services | MRS_EDC, DIS_EDC; ICS_EDC (keystore failure), CS_EDC (wizard observed), optional CMS_EDC / DAA |
+| ICS deployment path / certificate path | /opt/informatica/ics candidate; configured /opt/informatica/ics/keystore.jks currently missing or inaccessible; verify approved path, process user and actual TLS ports |
+| Catalog HTTPS | 9086 planning example; confirm actual configured port |
 | B2B host / home | inf-pc-edc-01.pue.local (candidate only; not confirmed) / /opt/informatica/b2b |
 | B2B release and plug-ins | TBD for baseline and target |
 | B2B repo / optional ODS | INFA_B2B_REPO / INFA_B2B_ODS |

@@ -5,15 +5,20 @@ Use this checklist at 10.5.6 baseline and repeat at 10.5.11. Attach actual evide
 | ID | Test | Expected result |
 |---|---|---|
 | V01 | OS/kernel/PAM | Actual OL8.10 x86-64 and exact kernel (RHCK candidate), 21c RU/PDB/client/driver must be approved for both builds and each product |
-| V02 | DNS, NTP, disks, limits | All three assigned FQDNs resolve to .30/.31/.32 per inventory, local IPs match, time synchronized, headroom |
+| V02 | DNS, NTP, disks, limits | All four FQDNs resolve; .30/.31/.32 match inventory, PC03 actual assigned IPv4 recorded and matches local interfaces, time synchronized, headroom |
 | V03 | Oracle ZIP/OUI inventory, OPatch and SQL registry | Intended 21c RU, SUCCESS for applied SQL patches in root/PDB; base-only lab recorded as exception, not certified go-live |
 | V04 | Oracle service and users | Listener reachable, INFAPDB READ WRITE, each owner valid |
 | V05 | DB DDL smoke test | Create/insert/read/drop test object as each owner |
-| V06 | Domain services | Node_PC01 gateway healthy; Node_PC02 worker joined and healthy (if selected); separate EDC domain healthy once deployed; no repeated fatal errors |
+| V06 | Domain services | Node_PC01 gateway healthy; Node_PC02 worker and Node_EDC01 additional gateway healthy in Domain_PC; no repeated fatal errors |
 | V07 | PC repository and IS | Enabled, normal mode, correct code pages; no repository reinitialization or startup errors |
 | V24 | Oracle native client on PC nodes | Approved OCI version/bitness, service-user SQL*Plus with INFAPDB TNS alias and TCPS session verified on both eligible nodes |
 | V25 | Worker join | Unique Node_PC02 worker in Domain_PC, original siteKey readable by service owner, secure communication, matching build and nonoverlapping local ports; no secrets in evidence |
-| V26 | PC/EDC co-location (if selected) | Certified placement and capacity, distinct port ranges, separate domain identities and independent services |
+| V26 | Shared PC/EDC topology | Certified placement and capacity; PC03 dedicated EDC home, all nodes in Domain_PC, gateway failover/console capabilities validated |
+| V27 | EDC feature / UI | EIC/LDM registrations consistent, Catalog/ICS menu present on eligible gateway, no PEV_10010/10011 |
+| V28 | MRS / DIS / profiling | MRS_EDC and DIS_EDC available, no repository/plugin upgrade flags, profile creation/test successful |
+| V29 | ICS TLS and cluster | Actual keystore/truststore readable by service identity, valid CA/SAN, no ICSServiceCommon_40003; all required managed services healthy |
+| V30 | Catalog and DAA | CS_EDC available, catalog HTTPS/UI and search valid; if selected DAA owner/grants and HTTPS dashboard verified |
+| V31 | EDC sources and backup | Small Oracle/PC/CDP scan as licensed, assets/lineage and catalog recovery proven; no plaintext DB fallback |
 | V08 | WSH and Windows clients | Actually accessible and correct build |
 | V09 | PC workflow | Known source row count, deterministic target row count/checksum and no unexpected rejects |
 | V10 | EDC cluster and Catalog Service | Managed services healthy, UI search works |

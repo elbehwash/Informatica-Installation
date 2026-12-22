@@ -26,10 +26,10 @@ BEGIN
     WHERE username='INFA_PC_DOMAIN' AND tablespace_name='PC_DOMAIN_TS' AND max_bytes=20*1024*1024*1024;
   IF n <> 1 THEN raise_application_error(-20014,'STOP: existing PC domain quota differs; review manually'); END IF;
   SELECT COUNT(*) INTO n FROM dba_users
-    WHERE username IN ('INFA_PC_REPO','INFA_EDC_DOMAIN','INFA_EDC_MRS');
+    WHERE username IN ('INFA_PC_REPO','INFA_EDC_MRS');
   IF n <> 0 THEN raise_application_error(-20015,'STOP: remaining owners already exist; reconcile manually'); END IF;
   SELECT COUNT(*) INTO n FROM dba_tablespaces
-    WHERE tablespace_name IN ('PC_REPO_TS','EDC_DOMAIN_TS','EDC_MRS_TS');
+    WHERE tablespace_name IN ('PC_REPO_TS','EDC_MRS_TS');
   IF n <> 0 THEN raise_application_error(-20016,'STOP: remaining tablespaces already exist; reconcile manually'); END IF;
   DBMS_OUTPUT.PUT_LINE('PC domain preserved; remaining objects absent.');
 END;
@@ -41,12 +41,7 @@ CREATE USER INFA_PC_REPO IDENTIFIED BY "&repo_pwd"
 UNDEFINE repo_pwd
 GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE SEQUENCE, CREATE SYNONYM TO INFA_PC_REPO;
 
-ACCEPT repo_pwd CHAR PROMPT 'Password for INFA_EDC_DOMAIN (ASCII letters/digits, vault-generated): ' HIDE
-CREATE BIGFILE TABLESPACE EDC_DOMAIN_TS DATAFILE SIZE 2G AUTOEXTEND ON NEXT 256M MAXSIZE 20G;
-CREATE USER INFA_EDC_DOMAIN IDENTIFIED BY "&repo_pwd"
- DEFAULT TABLESPACE EDC_DOMAIN_TS TEMPORARY TABLESPACE TEMP QUOTA 20G ON EDC_DOMAIN_TS;
-UNDEFINE repo_pwd
-GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE SEQUENCE, CREATE SYNONYM TO INFA_EDC_DOMAIN;
+-- EDC joins Domain_PC; no new EDC domain owner is needed.
 
 ACCEPT repo_pwd CHAR PROMPT 'Password for INFA_EDC_MRS (ASCII letters/digits, vault-generated): ' HIDE
 CREATE BIGFILE TABLESPACE EDC_MRS_TS DATAFILE SIZE 5G AUTOEXTEND ON NEXT 256M MAXSIZE 100G;

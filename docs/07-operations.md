@@ -21,7 +21,7 @@ systemctl enable oracle-database.service
 During approved test window, stop Oracle using normal shutdown before testing startup; check listener, database open and INFAPDB saved state. Do not use custom wrapper if Oracle Restart/Grid manages DB. Oneshot status is not proof of database health.
 
 ### Informatica
-Prefer supported vendor service-registration method. For single-host lab, review `config/informatica-domain.service.example`, replace INFA_HOME path (unit is for PC; EDC service needs separate unit on its host), verify user, environment, mounted paths and dependencies. Enable only after confirming vendor scripts' return codes, startup wait, and graceful shutdown. Never use both vendor wrapper and custom service for same domain. B2B DX startup/stop commands vary by release; use bundled documented scripts, create wrapper only after testing. Start Oracle TCPS and Axon PostgreSQL → PC domain/repo/IS/WSH → EDC domain/catalog → Axon → B2B; stop intake/workloads first then reverse dependency order. For EDC, follow managed cluster shutdown order; do not kill catalog processes or delete persistent directories.
+Prefer supported vendor service-registration method. For each lab host, review `config/informatica-domain.service.example`, replace INFA_HOME path (unit is for PC; EDC node uses its own software home/unit on PC03, joined to Domain_PC), verify user, environment, mounted paths and dependencies. Enable only after confirming vendor scripts' return codes, startup wait, and graceful shutdown. Never use both vendor wrapper and custom service for same domain. B2B DX startup/stop commands vary by release; use bundled documented scripts, create wrapper only after testing. Start Oracle TCPS and Axon PostgreSQL → shared Domain_PC gateways/nodes → PC repo/IS/WSH and EDC MRS/DIS → ICS managed infrastructure → Catalog → Axon → B2B; stop intake/workloads first then reverse dependency order. For EDC, follow managed cluster shutdown order; do not kill catalog processes or delete persistent directories.
 
 ## 3. Monitoring
 
@@ -68,3 +68,7 @@ Review `scripts/oracle-backup.sh`, deploy under /home/oracle/scripts (do not cop
 Use application-consistent coordinated recovery point (quiesce jobs/scans/partners, finish in-flight events or record replay plan). Retain independently of host snapshots. Verify all backups readable, encryption keys recoverable, and perform isolated recovery before change approval.
 
 TLS certificate rotation: follow [TLS implementation](11-tls.md); validate identities after renewal and after every hotfix. Never disable verification to restore service.
+
+## Shared-domain EDC operations
+
+Treat PC and EDC nodes as one domain for restart, backup and change control. Capture consistent Oracle recovery point including MRS, profile and DAA owners, supported catalog/ICS backup and restore procedure, feature registration/plug-in inventory, cluster configuration and certificate/key backups. Keep backups off-host, encrypted and restore-tested. Do not manually copy live catalog backend files or change them directly. See [EDC runbook](05-edc.md) and [upgrade](09-upgrade.md).

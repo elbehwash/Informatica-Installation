@@ -8,25 +8,26 @@ End-to-end deployment and upgrade runbooks for Informatica PowerCenter, Enterpri
 
 ## Assigned environment
 
-PUE test — pue.local. Three assigned servers; no customer infrastructure details belong in this public repo.
+PUE test — pue.local. Four lab servers (three IPs supplied; node 03 IP pending); no customer infrastructure details belong in this public repo.
 
 **TLS is mandatory from initial installation**, including domain communication, Oracle TCPS, Administrator, EDC, Axon, B2B/WSH where used and all external integrations. No default shared keys, HTTP-only endpoints, unverified certificates, or plaintext DB fallback.
 
 | Role | Primary assigned FQDN | IPv4 |
 |---|---|---|
 | PowerCenter / Data Engineering | inf-pc-edc-01.pue.local | 192.168.100.30 |
-| PowerCenter worker candidate (Node_PC02) / EDC | inf-pc-edc-02.pue.local | 192.168.100.31 |
+| PowerCenter worker (Node_PC02) | inf-pc-edc-02.pue.local | 192.168.100.31 |
+| EDC gateway (Node_EDC01) | inf-pc-edc-03.pue.local | Confirm assigned IPv4 |
 | Oracle 21c | inf-orc-ax.pue.local | 192.168.100.32 |
 | Axon | inf-orc-ax.pue.local | 192.168.100.32 |
 | B2B | inf-pc-edc-01.pue.local (proposed co-location; pending confirmation and PAM/capacity) | 192.168.100.30 |
 
-PC gateway Node_PC01 is on 01; the lab is adding PC worker Node_PC02 on 02 to Domain_PC. EDC remains planned on 02 in its separate domain; PC/EDC co-location, capacity, distinct local ports and PAM require validation. Joining a worker is not gateway HA, and completed membership has not been verified. The new names and IPs supersede the previous CDP worker identities. Do not rename/reconfigure a live cluster node.
+Node_PC01 is the original gateway; Node_PC02 joined as a worker. Node_EDC01 runs EDC in its dedicated home on node 03 and was converted from worker to additional gateway in the existing Domain_PC. Do not install a separate Domain_EDC. Confirm gateway failover capability, exact PAM and capacity. The new names supersede the prior CDP workers; do not rename/reconfigure a live cluster node.
 
 See [inventory](config/hosts.csv), [hosts-file example](config/hosts.example) and [TLS endpoint register](config/tls-endpoints.csv) for all nodes and [TLS implementation](docs/11-tls.md) **before** application installation.
 
 ## Upgrade rehearsal branch
 
-Install 10.5.6 first with mandatory TLS, validate and capture discovery baseline, then rehearse the hotfix to 10.5.11. The customer environment is separately documented; this three-host lab cannot prove customer HA/cluster scale on its own. Use the [same read-only collector](docs/upgrade-discovery.md) before and after the hotfix. This branch is based on the prior `upgrade-10.5.6-to-10.5.11` branch (OL9.9 + Oracle 19c) and preserves it and `main` as reference. Keep the same OL8.10 / 21c RU across the 10.5.6 baseline and 10.5.11 hotfix; no Oracle or OS upgrade in the application hotfix window.
+Install 10.5.6 first with mandatory TLS, validate and capture discovery baseline, then rehearse the hotfix to 10.5.11. The customer environment is separately documented; this four-host lab cannot prove customer HA/cluster scale on its own. Use the [same read-only collector](docs/upgrade-discovery.md) before and after the hotfix. This branch is based on the prior `upgrade-10.5.6-to-10.5.11` branch (OL9.9 + Oracle 19c) and preserves it and `main` as reference. Keep the same OL8.10 / 21c RU across the 10.5.6 baseline and 10.5.11 hotfix; no Oracle or OS upgrade in the application hotfix window.
 
 ## Rebuild checkpoint
 
@@ -37,7 +38,7 @@ The previous OL9.9 hosts were active Cloudera workers. Do not perform an in-plac
 | Step | Runbook | Machine |
 |---|---|---|
 | 0 | [Architecture and compatibility gates](docs/00-planning.md) | Architect / all |
-| 0a | [Three-host implementation constraints](docs/13-topology.md) | All |
+| 0a | [Shared-domain implementation constraints](docs/13-topology.md) | All |
 | 0b | [TLS and certificate preparation](docs/11-tls.md) | PKI / all |
 | 1 | [Oracle Linux prerequisites](docs/01-linux.md) | All |
 | 2 | [Oracle Database 21c ZIP / GUI installation](docs/02-oracle-21c.md) | Database |
@@ -61,8 +62,8 @@ Run the read-only preflight on each Linux host first:
 bash scripts/preflight.sh
 ```
 
-The three hostnames and IPv4 addresses in the inventory are assigned. Subnet prefix/gateway/DNS servers, actual port assignments and any additional VIPs require confirmation. Run only the commands for the relevant host and user. Read each stage's stop/go criteria. Do not copy actual passwords, license keys, keystores, data, customer topology or proprietary installers into this public repository.
+The four hostnames are known; three IPv4 addresses are assigned. Confirm node 03's actual address. Subnet prefix/gateway/DNS servers, actual port assignments and any additional VIPs require confirmation. Run only the commands for the relevant host and user. Read each stage's stop/go criteria. Do not copy actual passwords, license keys, keystores, data, customer topology or proprietary installers into this public repository.
 
-## Status
+## Status (22 December 2026)
 
-Runbooks researched and statically checked. On 20–21 December 2026 the PUE operator reported successful Oracle native connectivity after ORA-12154 troubleshooting (21.24 Instant Client observed on Node_PC02). Final TCPS evidence, PCRS_PC enable/content status and Node_PC02 membership remain to be verified. Temporary TCP diagnostic steps are not an accepted deployment transport. A successful lab installation is not proof of vendor certification.
+The operator reported native Oracle connectivity recovery, Node_PC02 joined, MRS_EDC and DIS_EDC working after feature/repository/profiling recovery. Node_EDC01 is the new EDC gateway. ICS_EDC was created but fails keystore validation; Catalog Service wizard reached DAA configuration, and the DAA tablespace exists but user creation was not verified. See [EDC runbook and current blocker](docs/05-edc.md). Final TCPS, catalog availability/scans, PC backup-node codepage, PAM and full upgrade evidence remain gates. A successful lab installation is not proof of vendor certification.

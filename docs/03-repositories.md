@@ -6,17 +6,17 @@ Oracle 21c requires the multitenant architecture. This lab creates CDB ORCL (SID
 
 | Owner | Tablespace | Initial / max | Use |
 |---|---|---|---|
-| INFA_PC_DOMAIN | PC_DOMAIN_TS | 2 / 20 GB | PC domain config |
+| INFA_PC_DOMAIN | PC_DOMAIN_TS | 2 / 20 GB | Shared Domain_PC configuration (PC + EDC) |
 | INFA_PC_REPO | PC_REPO_TS | 5 / 100 GB | PC repository |
-| INFA_EDC_DOMAIN | EDC_DOMAIN_TS | 2 / 20 GB | EDC domain config |
 | INFA_EDC_MRS | EDC_MRS_TS | 5 / 100 GB | EDC Model Repository |
-| INFA_EDC_PROFILE | EDC_PROFILE_TS | 10 / 200 GB | Optional profiling warehouse |
+| INFA_EDC_PROFILE | EDC_PROFILE_TS | 10 / 200 GB | Profiling warehouse |
+| INFA_EDC_DAA | EDC_DAA_TS | 2 / 20 GB | Optional Catalog Data Asset Analytics |
 | INFA_B2B_REPO | B2B_REPO_TS | 5 / 100 GB | B2B repository |
 | INFA_B2B_ODS | B2B_ODS_TS | 10 / 200 GB | Optional reporting ODS |
 
 All new repository tablespaces use explicit Oracle BIGFILE syntax with OMF, so a single datafile can have the configured maximum. At 8 KiB blocks, a traditional SMALLFILE datafile is limited to just under 32 GiB; 100/200 GiB would cause ORA-03206. Existing valid smallfile tablespaces under their limit need not be converted. See [Oracle CREATE TABLESPACE](https://docs.oracle.com/en/database/oracle/oracle-database/21/sqlrf/CREATE-TABLESPACE.html). These caps are examples, not storage reservations. Confirm actual edition (the installed Oracle home can be SE2 rather than planned EE) and exact Informatica PAM separately for each product and release.
 
-Add separate schemas for DIS cache, workflows or CMS only when enabled and documented. EDC catalog stores managed by Informatica Cluster Service are not arbitrary Oracle schemas. Set sizing/quotas based on workload. The four core schemas start at 14 GB and have combined AUTOEXTEND ceilings of 240 GB; optional schemas add up to 500 GB of additional ceilings. On a small/shared PUE disk, do not blindly use these illustrative maximums: budget data, system/temp/undo/redo, FRA, backup, OS and all other services, and reduce MAXSIZE/QUOTA in a local reviewed copy before execution if needed. No new files without approved capacity. Do not use SYS/SYSTEM/DBA as Informatica owners. No public synonyms.
+Add separate schemas for DIS cache, workflows or CMS only when enabled and documented. EDC catalog stores managed by Informatica Cluster Service are not arbitrary Oracle schemas. Set sizing/quotas based on workload. The three core schemas start at 12 GiB and have combined AUTOEXTEND ceilings of 220 GiB; profiling, DAA, B2B repository and ODS add illustrative ceilings of 520 GiB. The legacy separate EDC domain owner and tablespace, if already present, are not required; preserve them and budget their existing capacity. On a small/shared PUE disk, do not blindly use these illustrative maximums: budget data, system/temp/undo/redo, FRA, backup, OS and all other services, and reduce MAXSIZE/QUOTA in a local reviewed copy before execution if needed. No new files without approved capacity. Do not use SYS/SYSTEM/DBA as Informatica owners. No public synonyms.
 
 ## 2. Create owners
 
@@ -33,11 +33,13 @@ sqlplus -L / as sysdba @sql/create-repositories.sql
 # optional separate scripts, only if features are selected and B2B placement approved:
 sqlplus / as sysdba @sql/create-b2b-repo.sql
 sqlplus / as sysdba @sql/create-profile.sql
+# Only after checking DAA owner absent and existing tablespace state:
+sqlplus -L / as sysdba @sql/create-edc-daa.sql
 sqlplus / as sysdba @sql/create-b2b-ods.sql
 sqlplus / as sysdba @sql/validate-repositories.sql
 ```
 
-The scripts require INFAPDB, Oracle Managed Files and the correct SYSDBA connection. Fresh-only; if a step fails, inspect partial DDL and resume manually rather than re-running blindly. Verify PDB open, NLS_CHARACTERSET AL32UTF8, NLS_NCHAR_CHARACTERSET AL16UTF16, TEMP and free space. Direct grants are preferable over roles for objects with stored code. Actual guide may require additional specific grants; reconcile with vendor rather than granting DBA. PowerCenter repository guidance lists session, table, view, sequence and synonym privileges. Domain and MRS requirements can differ. B2B requires object DDL including types, triggers and stored procedures.
+The scripts require INFAPDB, Oracle Managed Files and the correct SYSDBA connection. Fresh-only except the guarded DAA tablespace reuse; if a step fails, inspect partial DDL and resume manually rather than re-running blindly. Verify PDB open, NLS_CHARACTERSET AL32UTF8, NLS_NCHAR_CHARACTERSET AL16UTF16, TEMP and free space. Direct grants are preferable over roles for objects with stored code. Actual guide may require additional specific grants; reconcile with vendor rather than granting DBA. PowerCenter repository guidance lists session, table, view, sequence and synonym privileges. Domain and MRS requirements can differ. B2B requires object DDL including types, triggers and stored procedures.
 
 ### Recovery from ORA-03206 on PC_REPO_TS
 
@@ -53,14 +55,18 @@ SELECT tablespace_name, bigfile, status FROM dba_tablespaces
  WHERE tablespace_name IN ('PC_DOMAIN_TS','PC_REPO_TS','EDC_DOMAIN_TS','EDC_MRS_TS');
 ```
 
-After checking mount capacity and readiness, only if the PC domain block completed and the three remaining core users/tablespaces are absent:
+After checking mount capacity and readiness, only if the PC domain block completed and the two remaining core users/tablespaces are absent:
 
 ```bash
 sqlplus -L / as sysdba @sql/resume-after-pc-domain.sql
 sqlplus -L / as sysdba @sql/validate-repositories.sql
 ```
 
-The recovery script checks the exact state, including grants/quota, then executes only the last three core schema blocks. If anything differs, stop and review manually rather than dropping anything. A BIGFILE tablespace with a 100 GiB maximum starts at the specified initial 5 GiB; it does not allocate 100 GiB immediately. Budget aggregate maximums before creating or extending any file.
+The recovery script checks the exact state, including grants/quota, then executes only the last two core schema blocks. If anything differs, stop and review manually rather than dropping anything. A BIGFILE tablespace with a 100 GiB maximum starts at the specified initial 5 GiB; it does not allocate 100 GiB immediately. Budget aggregate maximums before creating or extending any file.
+
+### EDC-specific Oracle grants and DAA recovery
+
+For profile creation ORA-01031, check direct CREATE PROCEDURE and the documented CREATE ANY INDEX requirement (broad PDB privilege, DBA approval only). The optional DAA user uses CONNECT, RESOURCE, CREATE VIEW and CREATE MATERIALIZED VIEW with dedicated quota. DAA tablespace already created in the lab; the empty ACCEPT input failed user creation. Run the guarded DAA script through @file and type password at prompt, not as pasted commands. See [EDC runbook](05-edc.md) and [SQL notes](../sql/README.md).
 
 ## 3. Connectivity
 

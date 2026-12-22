@@ -42,3 +42,13 @@ Retrieve exact release PAMs and customer-entitled media before execution. Public
 - [Informatica Axon/EDC integration accelerator](https://success.informatica.com/learning-path/solution-accelerators/axon-edc-integration-and-axon-data-marketplace.html)
 
 Axon documents from different point releases are workflow guidance, not evidence of certified interoperability.
+
+## EDC shared-domain recovery and infrastructure
+
+- [10.5.6 Application Service Guide](https://docs.informatica.com/content/dam/source/GUID-8/GUID-8287477A-2512-4F6C-9E49-085AE13EE9BC/47/en/IN_1056_ApplicationServiceGuide_en.pdf).
+- [10.5.1 Enterprise Data Preparation installation](https://docs.informatica.com/content/dam/source/GUID-7/GUID-70BA3C12-3E77-46E2-A45E-9DF9EDF061A3/5/en/IN_1051_InstallationForEnterpriseDataPreparation_en.pdf) — adjacent-release example for managed infrastructure, DAA and TLS; confirm exact 10.5.6 implementation.
+- [ICS SSL 10.5 and later](https://knowledge.informatica.com/s/article/Enabling-SSL-for-ICS-in-1050-or-later-versions?language=en_US).
+- [Historical 10.4.0 release notes](https://docs.informatica.com/content/dam/source/GUID-B/GUID-B7717433-A952-44DA-8833-25878E76FE40/1/en/IN_1040_ReleaseNotes_en.pdf) — registration workaround; obtain exact 10.5.6 support procedure.
+- [10.5 Administrator Guide](https://docs.informatica.com/content/dam/source/GUID-F/GUID-F90CEB67-605B-4B16-8714-214B54686DA0/40/en/IN_105_AdministratorGuide_en.pdf) — gateway roles and log directory.
+- [10.5 PowerCenter/Data Quality installation](https://docs.informatica.com/content/dam/source/GUID-4/GUID-41956D41-73C2-44E5-84A2-8E315824CFE8/4/en/IN_105_InstallationForPowerCenterAndDataQuality_en.pdf) — profiling Oracle privileges.
+- [Oracle SQL*Plus ACCEPT](https://docs.oracle.com/en/database/oracle/oracle-database/21/sqpug/ACCEPT.html) — separate interactive hidden password input.

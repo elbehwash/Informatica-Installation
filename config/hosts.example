@@ -3,3 +3,4 @@
 192.168.100.30 inf-pc-edc-01.pue.local inf-pc-edc-01
 192.168.100.31 inf-pc-edc-02.pue.local inf-pc-edc-02
 192.168.100.32 inf-orc-ax.pue.local inf-orc-ax
+# inf-pc-edc-03.pue.local inf-pc-edc-03 : confirm assigned IPv4 and DNS before adding an entry.

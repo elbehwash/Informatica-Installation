@@ -27,3 +27,19 @@
 | FRA full | Monitor v$recovery_file_dest, RMAN policy and archive usage; expand or perform approved retention cleanup. Never delete archive files manually. |
 
 Capture sanitized evidence: exact product build, timestamp, OS/kernel, error code, log excerpt, component, recent change and tested fix. Escalate to Informatica or Oracle with version-specific support evidence.
+
+## EDC 10.5.6 lab issues
+
+| Symptom | Investigation / recovery |
+|---|---|
+| ScannerBinaries.zip missing | Matching licensed media in exact installer source directory; verify ZIP/checksum |
+| PEV_10010 / PEV_10011 | EIC/LDM domain registration absent; inspect EDC node files and gateway registration |
+| INFASETUP_10085 / 10087 | Worker cannot register; PC-only home lacks config; use supported EDC-capable gateway repair |
+| SCH_10050 / CORE_0002 mrsName | Associate available MRS and authorized credentials with Scheduler |
+| RepoWHUtil_0010 / ORA-01031 | Verify profile schema direct grants/quota in INFAPDB; no DBA grant |
+| MRS plug-in older, DIS components require upgrade | Backup and supported service/plugin upgrade, MRS before DIS; never delete existing contents |
+| ICS/Catalog menu missing | Check license/permissions, actual Admin master/EDC console plug-ins and build |
+| ORA-01741 then ORA-01917 at DAA creation | Empty ACCEPT input; use guarded @sql/create-edc-daa.sql if owner absent; reuse valid empty tablespace |
+| ICSServiceCommon_40003 / keystore.jks not found | Verify actual service host, path, runtime identity, correct custom ICS certificate and trust; do not disable TLS |
+
+See [complete shared-domain EDC runbook](05-edc.md) for exact commands and stop/go gates. ICS remains blocked; do not mark Catalog healthy without evidence.

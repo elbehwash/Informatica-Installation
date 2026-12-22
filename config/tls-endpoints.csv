@@ -2,9 +2,10 @@ service,host,port,protocol,required,ipv4
 PowerCenter administrator,inf-pc-edc-01.pue.local,8443,HTTPS,yes,192.168.100.30
 PowerCenter domain,inf-pc-edc-01.pue.local,6005,Informatica secure domain,yes,192.168.100.30
 PowerCenter worker,inf-pc-edc-02.pue.local,6005,Informatica secure domain,conditional,192.168.100.31
-EDC administrator,inf-pc-edc-02.pue.local,TBD,HTTPS,yes,192.168.100.31
-EDC domain,inf-pc-edc-02.pue.local,TBD,Informatica secure domain,yes,192.168.100.31
-EDC catalog API,inf-pc-edc-02.pue.local,TBD,HTTPS,yes,192.168.100.31
+EDC gateway administrator,inf-pc-edc-03.pue.local,TBD,HTTPS,yes,
+EDC additional gateway (Domain_PC),inf-pc-edc-03.pue.local,TBD,Informatica secure domain,yes,
+EDC ICS HTTPS,inf-pc-edc-03.pue.local,TBD,HTTPS,yes,
+EDC catalog API,inf-pc-edc-03.pue.local,TBD,HTTPS,yes,
 Oracle,inf-orc-ax.pue.local,2484,TCPS,yes,192.168.100.32
 Axon web,inf-orc-ax.pue.local,9443,HTTPS,yes,192.168.100.32
 B2B candidate,inf-pc-edc-01.pue.local,18443,HTTPS,conditional,192.168.100.30

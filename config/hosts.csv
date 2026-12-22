@@ -1,4 +1,5 @@
 fqdn,role,cpu,ram_gb,storage_gb,status,planned_os,planned_kernel,ipv4
 inf-pc-edc-01.pue.local,PowerCenter; proposed B2B co-location,,,,assigned PowerCenter; B2B pending confirmation,Oracle Linux 8.10 x86_64,RHCK candidate,192.168.100.30
-inf-pc-edc-02.pue.local,PowerCenter worker candidate; EDC,,,,Node_PC02 join pending validation; EDC co-location and topology conditional,Oracle Linux 8.10 x86_64,RHCK candidate,192.168.100.31
+inf-pc-edc-02.pue.local,PowerCenter worker Node_PC02,,,,joined; validate service failover,Oracle Linux 8.10 x86_64,RHCK candidate,192.168.100.31
+inf-pc-edc-03.pue.local,EDC gateway Node_EDC01; Domain_PC,,,,gateway reported; IPv4 capacity and TLS pending,Oracle Linux 8.10 x86_64,RHCK candidate,
 inf-orc-ax.pue.local,Oracle 21c and Axon,,,,assigned; resource and OS certification gate,Oracle Linux 8.10 x86_64,RHCK candidate,192.168.100.32

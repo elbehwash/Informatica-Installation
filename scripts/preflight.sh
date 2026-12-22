@@ -18,6 +18,7 @@ run ip -br addr
 case "$fqdn" in
   inf-pc-edc-01.pue.local) expected_ip=192.168.100.30 ;;
   inf-pc-edc-02.pue.local) expected_ip=192.168.100.31 ;;
+  inf-pc-edc-03.pue.local) expected_ip= ;; # IP not yet supplied; verify DNS against local interfaces below
   inf-orc-ax.pue.local) expected_ip=192.168.100.32 ;;
   *) expected_ip=; printf '[HOLD: unexpected host identity: %s]\n' "$fqdn" ;;
 esac
@@ -35,6 +36,15 @@ for mapping in \
   printf '%s expected=%s resolved=%s\n' "$host" "$addr" "$answers"
   [[ "$answers" == "$addr" ]] || printf '[HOLD: nonmatching IPv4 DNS/hosts mapping for %s]\n' "$host"
 done
+edc_host=inf-pc-edc-03.pue.local
+edc_answers=$(getent ahostsv4 "$edc_host" | awk '{print $1}' | sort -u)
+printf '%s assigned IPv4 pending; resolved=%s\n' "$edc_host" "$edc_answers"
+if [[ -z "$edc_answers" || "$edc_answers" == *$'\n'* || "$edc_answers" == 127.* || "$edc_answers" == 0.0.0.0 ]]; then
+  printf '[HOLD: confirm a single non-loopback IPv4 DNS mapping for %s]\n' "$edc_host"
+elif [[ "$fqdn" == "$edc_host" ]]; then
+  ip -4 -o addr show scope global | awk '{split($4,a,"/"); print a[1]}' | grep -Fxq "$edc_answers" ||
+    printf '[HOLD: EDC DNS address %s is not a local global address]\n' "$edc_answers"
+fi
 section RESOURCES
 run lscpu
 run free -h

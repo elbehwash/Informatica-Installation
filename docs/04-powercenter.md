@@ -95,3 +95,7 @@ Follow the complete [TLS worker-node join runbook](14-join-powercenter-node.md) 
 ## TLS gate
 
 Complete [TLS implementation](11-tls.md) before first application installer. Choose secure domain and Administrator HTTPS, use custom JKS/PEM certificates and secure database connection (where applicable). All peer integrations must validate the CA and identity. Do not proceed if the selected build cannot use TCPS or peer TLS.
+
+## Shared EDC domain
+
+Node_PC02 is joined as worker and Node_EDC01 on inf-pc-edc-03.pue.local joins the same Domain_PC as an additional gateway. EDC uses its own installed home and MRS/DIS/profile, not a second domain. See [EDC installation and recovery](05-edc.md). Validate the PCIS_PC codepage on Node_PC02 under Processes (select compatible UTF-8/Unicode codepage used by primary, save and test failover) before claiming backup-node readiness.

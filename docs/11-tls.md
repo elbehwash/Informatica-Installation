@@ -6,8 +6,8 @@ Use TLS from the first installation in this environment. A TLS-enabled UI alone 
 
 | Certificate / trust material | DNS identity / endpoints | Format / notes |
 |---|---|---|
-| PowerCenter domain | inf-pc-edc-01.pue.local, inf-pc-edc-02.pue.local (worker) | Same custom domain identity across joined nodes per Informatica 10.5.6; separate Admin/WSH identity if required |
-| EDC domain | inf-pc-edc-02.pue.local | Same domain material on joined nodes, separate catalog HTTPS service certificates as applicable |
+| Shared Domain_PC | inf-pc-edc-01.pue.local (gateway), inf-pc-edc-02.pue.local (worker), inf-pc-edc-03.pue.local (EDC gateway) | Same documented custom domain identity across joined nodes; SAN for actual domain hosts; separate Admin/WSH identity if required |
+| EDC ICS / Catalog | inf-pc-edc-03.pue.local | Dedicated approved cluster/node/client and Catalog HTTPS certificate/trust material as required |
 | Oracle listener / DB | inf-orc-ax.pue.local | Oracle wallet; TCPS 2484 proposed, TCPS exclusively for remote applications |
 | Axon web UI | inf-orc-ax.pue.local | CRT/PEM plus matching web server key; HTTPS 9443 proposed |
 | B2B web (if approved) and WSH integration | inf-pc-edc-01.pue.local, actual WSH host | B2B release-specific certificate store and endpoint; HTTPS port to be verified |
@@ -67,7 +67,7 @@ keytool -list -v -keystore infa_keystore.jks
 keytool -list -v -keystore infa_truststore.jks
 ```
 
-Verify exact PEM key encoding, JKS private-key entry password and alias with the vendor 10.5.6 instructions and installer check; do not change file names. OpenSSL/Java versions may require CA-approved interoperable PKCS#12 encryption. Do not weaken ciphers or use `-legacy` arbitrarily. Create a dedicated separate Admin HTTPS keystore with one private-key entry and matching DNS identity; use same vendor file where explicitly supported. Stage under mode-0700 service-owned directory outside application home, e.g. /data/informatica/security/pc (different EDC directory). On joined domain nodes the required filenames/directories and passwords must match; transfer only securely. Root CA/intermediate certs are not secret but store outside Git.
+Verify exact PEM key encoding, JKS private-key entry password and alias with the vendor 10.5.6 instructions and installer check; do not change file names. OpenSSL/Java versions may require CA-approved interoperable PKCS#12 encryption. Do not weaken ciphers or use `-legacy` arbitrarily. Create a dedicated separate Admin HTTPS keystore with one private-key entry and matching DNS identity; use same vendor file where explicitly supported. Stage under mode-0700 service-owned directory outside application home, e.g. /data/informatica/security/pc (EDC node uses the approved shared-domain material; separate ICS/Catalog service directories). On joined domain nodes the required filenames/directories and passwords must match; transfer only securely. Root CA/intermediate certs are not secret but store outside Git.
 
 ## 4. Oracle Database TCPS
 
@@ -118,7 +118,7 @@ Expect tcps and INFAPDB. Test each owner. Confirm plaintext 1521 blocked remotel
 
 ## 5. Informatica installer secure repositories
 
-In PC and EDC installers (first node and nodes joining), select **secure communication**, **custom certificates**, HTTPS Administrator with separate identity as required, and **secure domain repository**. Enter DB truststore path/password through supported installer prompts; use driver-specific Oracle connection string:
+In PC and EDC installers (original gateway and nodes joining Domain_PC), select **secure communication**, **custom certificates**, HTTPS Administrator with separate identity as required, and **secure domain repository**. Enter DB truststore path/password through supported installer prompts; use driver-specific Oracle connection string:
 
 ```text
 jdbc:Informatica:oracle://inf-orc-ax.pue.local:2484;ServiceName=INFAPDB;EncryptionMethod=SSL;HostNameInCertificate=inf-orc-ax.pue.local;ValidateServerCertificate=true
@@ -146,3 +146,7 @@ curl --cacert /secure/trust/ca-chain.pem -IL https://inf-orc-ax.pue.local:9443/
 ```
 
 Use observed actual ports for EDC catalog, WSH, B2B and other web endpoints; don't mistake Admin port for catalog port. Check client trusts valid leaf and hostname, rejects wrong CA/expired/name mismatch, and requires TLS. Test Oracle TCPS SQL session, scanner, Axon onboarding, workflow and B2B partner event. Do not disable TLS to debug. After every upgrade and restart repeat tests. Track expiry and rotation schedule, backup keys/wallets and domain encryption keys securely, rotate with staged dual CA trust and recovery plan.
+
+## EDC managed infrastructure and current TLS blocker
+
+EDC shares Domain_PC but ICS and Catalog need their release-specific TLS configuration. ICS_EDC is unavailable with ICSServiceCommon_40003 / FileNotFoundException for /opt/informatica/ics/keystore.jks. See the [EDC repair procedure](05-edc.md), verify actual host/process identity/path and CA chain, and follow the documented 10.5.6 certificate-generation/import steps. Do not copy an unrelated domain/Tomcat keystore, make a blank keystore or disable TLS. Confirm actual ICS/Catalog HTTPS ports and use check-tls.sh with CA file and FQDN; 9076/9086 are planning examples only. Oracle TCP connectivity demonstrated in the lab is not accepted TCPS evidence. Record JDBC truststore validation for MRS, DIS profile and DAA.
